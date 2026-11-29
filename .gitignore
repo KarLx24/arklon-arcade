@@ -1,0 +1,5 @@
+# Godot editor cache
+godot/.godot/
+godot/export/
+*.tmp
+.DS_Store

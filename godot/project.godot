@@ -1,0 +1,22 @@
+; Arklon Arcade: shared Godot project for every game in the game center.
+config_version=5
+
+[application]
+config/name="Arklon Arcade"
+config/description="Tribute remakes of the classic Facebook games. One project, one account system, one folder per game."
+run/main_scene="res://shared/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+Account="*res://shared/account.gd"
+SaveSystem="*res://shared/save_system.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"

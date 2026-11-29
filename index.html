@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Arklon Arcade · Arklon Labs</title>
+<meta name="description" content="Arklon Arcade: tribute remakes of the classic Facebook games, all in one place. By Arklon Labs.">
+<meta name="theme-color" content="#04090D">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="hub/hub.css">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="./" aria-label="Arklon Arcade home">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="word">Arklon <b>Arcade</b></span>
+  </a>
+  <div class="player" title="Accounts, coins and friends arrive with the game server">
+    <span class="avatar" aria-hidden="true">G</span>
+    <span class="who"><strong>Guest</strong><small>Sign-in coming soon</small></span>
+    <span class="coins" aria-label="0 coins"><span class="coin" aria-hidden="true"></span>0</span>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero" aria-label="Featured game"></section>
+
+  <nav class="filters" aria-label="Filter games">
+    <button class="chip on" data-filter="all">All games <span></span></button>
+    <button class="chip" data-filter="playable">Play now <span></span></button>
+    <button class="chip" data-filter="batch1">Batch 1 <span></span></button>
+    <button class="chip" data-filter="batch2">Batch 2 <span></span></button>
+    <button class="chip" data-filter="extras">Extras <span></span></button>
+  </nav>
+
+  <div id="groups"></div>
+</main>
+
+<footer class="foot">
+  <p>Tribute remakes made with our own art and code. Names are working titles. Not affiliated with the original games or their makers.</p>
+  <p>An <a href="https://arklonlabs.com">Arklon Labs</a> project.</p>
+</footer>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button class="x" id="sheet-x" aria-label="Close">&times;</button>
+    <div class="sheet-art"><img id="sheet-img" alt=""></div>
+    <div class="sheet-body">
+      <p class="sheet-tag" id="sheet-tag"></p>
+      <h2 id="sheet-title"></h2>
+      <p class="sheet-tribute" id="sheet-tribute"></p>
+      <p id="sheet-blurb"></p>
+      <ul id="sheet-features"></ul>
+      <div class="track" id="sheet-track" aria-label="Build progress"></div>
+      <div class="sheet-cta" id="sheet-cta"></div>
+    </div>
+  </div>
+</div>
+
+<script src="hub/games.js"></script>
+<script src="hub/hub.js"></script>
+</body>
+</html>
