@@ -30,7 +30,7 @@
     return `<button class="card ${g.status}" data-slug="${esc(g.slug)}" style="animation-delay:${i * 40}ms"
               aria-label="${esc(g.title)}, ${esc(TAG[g.status])}">
       <span class="badge ${g.status}">${esc(TAG[g.status])}</span>
-      <div class="art"><img src="${esc(g.art)}" alt="" loading="lazy"></div>
+      <div class="art">${artMarkup(g)}<i class="prog"></i></div>
       <div class="body">
         <h3>${esc(g.title)}</h3>
         <p class="trib">Tribute to ${esc(g.tribute)}</p>
@@ -38,6 +38,46 @@
       </div>
     </button>`;
   }
+
+  const P = window.ArcadePreview;
+  function artMarkup(g) {
+    if (g.preview) return `<video src="${esc(g.preview)}" muted playsinline preload="metadata"></video>`;
+    if (P && (g.frames || P.has(g.slug))) return `<canvas data-slug="${esc(g.slug)}"></canvas>`;
+    return `<img src="${esc(g.art)}" alt="" loading="lazy">`;
+  }
+  // Each card's preview: a still frame of gameplay; plays up to 5 s on hover/focus,
+  // or when the card is centred on screen on touch devices.
+  const players = new Map();
+  function mountPreviews() {
+    players.clear();
+    root.querySelectorAll(".card").forEach(card => {
+      const g = games.find(x => x.slug === card.dataset.slug), art = card.querySelector(".art"), bar = card.querySelector(".prog");
+      let p = null;
+      const v = art.querySelector("video"), cv = art.querySelector("canvas");
+      if (v) {
+        let timer = 0;
+        p = { play() { v.currentTime = 0; v.play().catch(() => {}); clearTimeout(timer); timer = setTimeout(() => this.stop(), 5000); },
+              stop() { clearTimeout(timer); v.pause(); v.currentTime = 0; } };
+      } else if (cv) p = P.mount(cv, g.slug, { frames: g.frames });
+      if (!p) return;
+      const play = () => { p.play(); card.classList.add("live"); bar.style.animation = "none"; bar.offsetWidth; bar.style.animation = ""; clearTimeout(card._t); card._t = setTimeout(() => card.classList.remove("live"), 5000); };
+      const stop = () => { p.stop(); card.classList.remove("live"); clearTimeout(card._t); };
+      players.set(card, { play, stop });
+      card.addEventListener("pointerenter", e => { if (e.pointerType !== "touch") play(); });
+      card.addEventListener("pointerleave", e => { if (e.pointerType !== "touch") stop(); });
+      card.addEventListener("focus", play); card.addEventListener("blur", stop);
+    });
+    if (touch) players.forEach((_, card) => io.observe(card));
+  }
+  const touch = matchMedia("(hover: none)").matches;
+  let centred = null;
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      const pl = players.get(en.target); if (!pl) return;
+      if (en.isIntersecting && centred !== en.target) { if (centred && players.get(centred)) players.get(centred).stop(); centred = en.target; pl.play(); }
+      else if (!en.isIntersecting && centred === en.target) { pl.stop(); centred = null; }
+    });
+  }, { rootMargin: "-40% 0px -40% 0px" });
 
   const inGroup = (g, id) => id === "playable" ? g.status === "playable" : g.group === id && g.status !== "playable";
   const root = document.getElementById("groups");
@@ -52,6 +92,8 @@
       return `<section class="group"><h2>${esc(grp.title)} <small>${esc(grp.sub)}</small></h2>
               <div class="grid">${list.map(g => card(g, i++)).join("")}</div></section>`;
     }).join("");
+    if (touch) io.disconnect();
+    mountPreviews();
   }
 
   // filter chips with counts
@@ -72,7 +114,9 @@
   let lastFocus = null;
   function open(g) {
     lastFocus = document.activeElement;
-    document.getElementById("sheet-img").src = g.art;
+    const sa = document.querySelector(".sheet-art");
+    if (P && (g.frames || P.has(g.slug))) { sa.innerHTML = '<canvas></canvas>'; const sp = P.mount(sa.firstChild, g.slug, { frames: g.frames }); setTimeout(() => sp && sp.play(), 150); }
+    else sa.innerHTML = `<img src="${esc(g.art)}" alt="">`;
     document.getElementById("sheet-tag").textContent = `${TAG[g.status]} · ${g.genre}`;
     document.getElementById("sheet-title").textContent = g.title;
     document.getElementById("sheet-tribute").textContent = `Tribute to ${g.tribute}`;

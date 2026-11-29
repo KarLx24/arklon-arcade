@@ -3,6 +3,9 @@
 //   status: "playable" | "mobile" | "next" | "planned"
 //   stage:  0 = idea, 1 = planning, 2 = prototype, 3 = playable
 //   path:   where the built game lives (only for playable games)
+//   The card thumbnail is a live gameplay preview from hub/previews.js (plays 5 s on hover).
+//   frames: optional image sequence to use as the preview instead
+//   preview: optional recorded clip (.webm/.mp4) of the real game, used once a game is built
 // Names are working titles; "tribute" is the classic game each one is inspired by.
 
 window.ARCADE_GAMES = [
@@ -15,6 +18,7 @@ window.ARCADE_GAMES = [
     status: "mobile",
     stage: 2,
     art: "hub/art/space-maintenance-station.webp",
+    frames: ["hub/art/sms-tower1.webp", "hub/art/sms-tower2.webp", "hub/art/sms-tower3.webp", "hub/art/sms-tower4.webp", "hub/art/sms-tower5.webp"],
     blurb: "Our own mobile game, coming to iOS and Android. Run a repair shop on a space station. Clean, fix and scan what customers bring in, and grow your shop into a tower.",
     features: ["Spray off grime, weld broken parts, scan for stolen goods", "Choose: help for free or take payment", "Build new floors and hire the people you helped"]
   },
