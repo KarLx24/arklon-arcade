@@ -10,7 +10,8 @@ Tribute remakes of the classic Facebook games, all in one game center. An Arklon
 |---|---|
 | `index.html`, `hub/` | The game center: the featured game, filters and one card per game. Every card comes from `hub/games.js`. |
 | `hub/art/` | Card art. These are placeholders; swap any of them for painted art and update the path in `hub/games.js`. |
-| `games/<game>/` | Each finished game, built for the web. The hub links straight to it. |
+| `games/arcade/` | The Godot web build. Every game runs from it: `games/arcade/index.html?game=<game>`. |
+| `hub/previews/` | Real gameplay clips (5 s) that play on each card on hover. |
 | `godot/` | One Godot 4.7 project shared by all the games. `shared/` holds the account, coins and save system every game uses; `games/<game>/` holds each game's own scenes. |
 | `tools/` | Helper scripts (for example, the card art generator). |
 
@@ -20,7 +21,7 @@ Tribute remakes of the classic Facebook games, all in one game center. An Arklon
 |---|---|---|
 | Space Maintenance Station | the Foundation: Galactic Frontier ad | Coming to iOS and Android (separate commercial app, not in this repo) |
 | Pocket Pets | Pet Society | Up next |
-| Harvest Hollow | FarmVille | Planned |
+| Harvest Hollow | FarmVille | Playable prototype (farm basics) |
 | Bistro Block | Restaurant City | Planned |
 | Turbo Karts | Krazy Kart | Planned |
 | Critter Clash | Wild Ones, with GunBound-style wind | Planned |

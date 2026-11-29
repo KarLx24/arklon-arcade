@@ -92,7 +92,7 @@ main{max-width:1280px;margin:0 auto;padding:24px var(--pad) 40px}
 .sheet[hidden]{display:none}
 .sheet-card{position:relative;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;
   border-radius:20px;background:var(--ink);border:1px solid var(--line);animation:pop .25s var(--ease)}
-.sheet-art{background:var(--deep);display:flex;align-items:center}.sheet-art img{width:100%;height:100%;object-fit:cover;min-height:260px}.sheet-art canvas{width:100%;aspect-ratio:16/10;display:block}
+.sheet-art{background:var(--deep);display:flex;align-items:center}.sheet-art img{width:100%;height:100%;object-fit:cover;min-height:260px}.sheet-art canvas,.sheet-art video{width:100%;aspect-ratio:16/10;display:block;object-fit:cover}
 .sheet-body{padding:24px;display:flex;flex-direction:column;gap:10px}
 .sheet-tag{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--amber);font-weight:700}
 .sheet-body h2{font-family:var(--display);font-weight:800;font-size:28px;line-height:1.05}

@@ -41,7 +41,7 @@
 
   const P = window.ArcadePreview;
   function artMarkup(g) {
-    if (g.preview) return `<video src="${esc(g.preview)}" muted playsinline preload="metadata"></video>`;
+    if (g.preview) return `<video src="${esc(g.preview)}" poster="${esc(g.art)}" muted playsinline preload="none"></video>`;
     if (P && (g.frames || P.has(g.slug))) return `<canvas data-slug="${esc(g.slug)}"></canvas>`;
     return `<img src="${esc(g.art)}" alt="" loading="lazy">`;
   }
@@ -115,7 +115,8 @@
   function open(g) {
     lastFocus = document.activeElement;
     const sa = document.querySelector(".sheet-art");
-    if (P && (g.frames || P.has(g.slug))) { sa.innerHTML = '<canvas></canvas>'; const sp = P.mount(sa.firstChild, g.slug, { frames: g.frames }); setTimeout(() => sp && sp.play(), 150); }
+    if (g.preview) { sa.innerHTML = `<video src="${esc(g.preview)}" poster="${esc(g.art)}" muted playsinline autoplay loop></video>`; }
+    else if (P && (g.frames || P.has(g.slug))) { sa.innerHTML = '<canvas></canvas>'; const sp = P.mount(sa.firstChild, g.slug, { frames: g.frames }); setTimeout(() => sp && sp.play(), 150); }
     else sa.innerHTML = `<img src="${esc(g.art)}" alt="">`;
     document.getElementById("sheet-tag").textContent = `${TAG[g.status]} · ${g.genre}`;
     document.getElementById("sheet-title").textContent = g.title;

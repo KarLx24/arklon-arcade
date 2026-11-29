@@ -40,10 +40,12 @@ window.ARCADE_GAMES = [
     tribute: "FarmVille",
     genre: "Farming",
     group: "batch1",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/harvest-hollow.svg",
-    blurb: "Plow, plant and harvest your own farm, then grow it into the best one on the block.",
+    status: "playable",
+    stage: 2,
+    path: "games/arcade/index.html?game=harvest_hollow",
+    preview: "hub/previews/harvest-hollow.mp4",
+    art: "hub/previews/harvest-hollow.jpg",
+    blurb: "Plow, plant and harvest your own farm on real-time timers. Playable now: the farm basics, with more coming slice by slice.",
     features: ["Crops that ripen in real time", "Animals, trees and buildings", "Help your neighbors' farms for rewards"]
   },
   {
