@@ -1,7 +1,7 @@
 extends Node2D
 ## Harvest Hollow, slice 1: farm basics.
 ## Plow, plant, grow on real timers, harvest, withering, coins, XP, levels, seed market, saving,
-## and the day/night clock (our twist). Art is drawn in code for now; the art pass replaces it.
+## and the day/night clock (our twist). Plot, crop, scenery and icon art made on OpenArt (see art/).
 
 const GRID := 12
 const TW := 64.0
@@ -24,6 +24,7 @@ var last_tile := Vector2i(-1, -1)
 var tz_bias := 0
 var clock := 0.0
 var force_night := -1           # -1 = follow the real clock
+var demo := false               # ?demo: show every crop at every stage, never saved
 
 var farm: Node2D
 var fx: Node2D
@@ -53,7 +54,14 @@ func _ready() -> void:
 		var q = JavaScriptBridge.eval("location.search + location.hash")
 		if q is String and q.find("night") != -1:
 			force_night = 1
+		if q is String and q.find("demo") != -1:
+			demo = true
 	_load()
+	if demo:
+		_demo_farm()
+	_load_art()
+	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	night_mod = CanvasModulate.new()
 	add_child(night_mod)
 	farm = Node2D.new()
@@ -82,6 +90,24 @@ func _new_farm() -> void:
 		plots[_key(k)] = {"s": "plowed"}
 
 
+func _demo_farm() -> void:
+	plots = {}
+	var t := _now()
+	var i := 0
+	for c in HollowCrops.LIST:
+		for st in 4:
+			var g := Vector2i(1 + st * 2 + (i % 2), 1 + i % 12)
+			var grow := float(c.grow)
+			var ages := [grow * 0.05, grow * 0.3, grow * 0.8, grow + 10.0]
+			plots[_key(g)] = {"s": "planted", "crop": c.id, "t": t - ages[st]}
+		i += 1
+	for g in [Vector2i(10, 2), Vector2i(10, 3), Vector2i(10, 4)]:
+		plots[_key(g)] = {"s": "plowed"}
+	for g in [Vector2i(10, 6), Vector2i(10, 7)]:
+		plots[_key(g)] = {"s": "planted", "crop": "radish", "t": t - 99999.0}
+	xp = 4000
+
+
 func _load() -> void:
 	var d: Dictionary = SaveSystem.load_data(SAVE_KEY)
 	if d.is_empty():
@@ -97,6 +123,8 @@ func _load() -> void:
 
 
 func _save() -> void:
+	if demo:
+		return
 	SaveSystem.save_data(SAVE_KEY, {"coins": coins, "acorns": acorns, "xp": xp, "plots": plots, "harvests": harvests, "seed": seed})
 
 
@@ -316,9 +344,52 @@ func _sky_tint() -> Color:
 
 func _draw() -> void:
 	var vs := get_viewport_rect().size
-	draw_rect(Rect2(Vector2.ZERO, vs), Color("#5aa640"))
-	for i in 9:
-		draw_circle(Vector2(vs.x * (0.08 + i * 0.11), vs.y * (0.2 + 0.6 * fmod(i * 0.37, 1.0))), 120.0, Color(1, 1, 1, 0.025))
+	if tex.has("grass"):
+		draw_texture_rect(tex.grass, Rect2(Vector2.ZERO, vs), true, Color(0.82, 0.88, 0.78))
+	else:
+		draw_rect(Rect2(Vector2.ZERO, vs), Color("#5aa640"))
+
+
+# ---------------------------------------------------------------- art
+
+const ART := "res://games/harvest_hollow/art/"
+const SPR_CANVAS := Vector2(220, 300)   # every plot sprite shares this canvas (see tools/slice.py)
+const SPR_ANCHOR := Vector2(110, 230)   # diamond centre inside the canvas
+const SPR_SLAB := 160.0                 # plot width inside the canvas
+var tex := {}
+
+
+func _load_art() -> void:
+	for c in HollowCrops.LIST:
+		for i in 4:
+			_tex("%s_%d" % [c.id, i])
+	for n in ["plowed_0", "plowed_1", "withered_0", "withered_1", "grass", "barn", "tree_apple", "tree_pine",
+			"tree_oak", "bush", "hay", "sign", "coin", "acorn", "star", "can", "shovel", "seeds"]:
+		_tex(n)
+
+
+func _tex(n: String) -> void:
+	var path := ART + n + ".png"
+	if ResourceLoader.exists(path):
+		tex[n] = load(path)
+
+
+func _plot_sprite(center: Vector2, name: String, mod: Color = Color.WHITE, grow: float = 1.0) -> void:
+	if not tex.has(name):
+		return
+	var k := TW / SPR_SLAB
+	var size := SPR_CANVAS * k * Vector2(1.0, grow)
+	var origin := center - Vector2(SPR_ANCHOR.x * k, SPR_ANCHOR.y * k * grow)
+	farm.draw_texture_rect(tex[name], Rect2(origin, size), false, mod)
+
+
+func _prop(name: String, foot: Vector2, height: float, mod: Color = Color.WHITE) -> void:
+	# draws a scenery sprite standing with its bottom-centre on `foot`
+	if not tex.has(name):
+		return
+	var t: Texture2D = tex[name]
+	var w := height * t.get_width() / t.get_height()
+	farm.draw_texture_rect(t, Rect2(foot - Vector2(w * 0.5, height * 0.92), Vector2(w, height)), false, mod)
 
 
 # ---------------------------------------------------------------- drawing the farm
@@ -334,12 +405,11 @@ func _diamond(top: Vector2, shrink: float = 1.0) -> PackedVector2Array:
 	return PackedVector2Array([c + Vector2(0, -h), c + Vector2(w, 0), c + Vector2(0, h), c + Vector2(-w, 0)])
 
 
-func _ellipse(c: Vector2, rx: float, ry: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 16:
-		var a := TAU * i / 16.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	farm.draw_colored_polygon(pts, col)
+func _grass_uv(p: PackedVector2Array) -> PackedVector2Array:
+	var uv := PackedVector2Array()
+	for v in p:
+		uv.append(Vector2(v.x / 220.0, v.y / 110.0))
+	return uv
 
 
 func _draw_farm() -> void:
@@ -347,7 +417,15 @@ func _draw_farm() -> void:
 	var edge := PackedVector2Array([_iso(0, 0), _iso(GRID, 0), _iso(GRID, GRID), _iso(0, GRID)])
 	var slab := PackedVector2Array([_iso(GRID, 0), _iso(GRID, GRID), _iso(0, GRID), _iso(0, GRID) + Vector2(0, 18), _iso(GRID, GRID) + Vector2(0, 18), _iso(GRID, 0) + Vector2(0, 18)])
 	farm.draw_colored_polygon(slab, Color("#6b4423"))
-	farm.draw_colored_polygon(edge, Color("#7cc457"))
+	if tex.has("grass"):
+		farm.draw_colored_polygon(edge, Color.WHITE, _grass_uv(edge), tex.grass)
+	else:
+		farm.draw_colored_polygon(edge, Color("#7cc457"))
+	# faint checker so the grid still reads
+	for gx in GRID:
+		for gy in GRID:
+			if (gx + gy) % 2 == 0:
+				farm.draw_colored_polygon(_diamond(_iso(gx, gy)), Color(1, 1, 1, 0.045))
 	_draw_scenery_back()
 	for d in range(0, GRID * 2 - 1):
 		for gx in range(0, GRID):
@@ -356,96 +434,46 @@ func _draw_farm() -> void:
 				continue
 			_draw_tile(Vector2i(gx, gy))
 	_draw_scenery_front()
+	if hover.x >= 0 and hover.y >= 0 and hover.x < GRID and hover.y < GRID:
+		var pts := _diamond(_iso(hover.x, hover.y))
+		pts.append(pts[0])
+		farm.draw_polyline(pts, Color(1, 1, 1, 0.9), 2.0)
 	if _night_now():
 		_draw_fireflies()
 
 
 func _draw_tile(g: Vector2i) -> void:
 	var top := _iso(g.x, g.y)
+	var c := top + Vector2(0, TH * 0.5)
 	var p: Dictionary = plots.get(_key(g), {})
 	var st := _state(p)
-	var grass := Color("#7cc457") if (g.x + g.y) % 2 == 0 else Color("#72bb4d")
-	farm.draw_colored_polygon(_diamond(top), grass)
-	if st != "grass":
-		var soil := Color("#9a6436") if st != "withered" else Color("#86603a")
-		farm.draw_colored_polygon(_diamond(top, 0.9), soil.darkened(0.15))
-		farm.draw_colored_polygon(_diamond(top + Vector2(0, -1.5), 0.86), soil)
-		var c := top + Vector2(0, TH * 0.5 - 1.5)
-		for i in [-1, 0, 1]:
-			var o := Vector2(i * 9.0, i * -4.5)
-			farm.draw_line(c + o + Vector2(-12, -6), c + o + Vector2(12, 6), Color("#7f4f27"), 2.0)
-	if st in ["growing", "ripe", "withered"]:
-		_draw_crop(top + Vector2(0, TH * 0.5), p, st)
-	if g == hover:
-		var pts := _diamond(top)
-		pts.append(pts[0])
-		farm.draw_polyline(pts, Color(1, 1, 1, 0.9), 2.0)
-
-
-func _draw_crop(c: Vector2, p: Dictionary, st: String) -> void:
-	var crop: Dictionary = HollowCrops.get_crop(p.crop)
-	var pr := 1.0 if st != "growing" else _progress(p)
-	var look: String = crop.look
-	var fruit: Color = crop.fruit
-	var leaf := Color("#3fa34d")
-	var dark := Color("#2d7a37")
-	if st == "withered":
-		leaf = Color("#8a6a3a")
-		dark = Color("#6e5230")
-	var spots := [Vector2(-13, -1), Vector2(0, 5), Vector2(13, -1), Vector2(0, -6)]
-	if pr < 0.12:
-		for s in spots:
-			farm.draw_circle(c + s, 1.8, Color("#5a3818"))
-		return
-	var grow: float = clamp((pr - 0.12) / 0.88, 0.0, 1.0)
-	var ripe := st == "ripe"
-	var wilt := st == "withered"
-	for s in spots:
-		var b: Vector2 = c + s
-		var sway := sin(clock * 2.0 + s.x) * 1.2 * grow
-		match look:
-			"tall":
-				var h := 6.0 + 22.0 * grow
-				var tip := b + Vector2(sway + (6.0 if wilt else 0.0), -h * (0.6 if wilt else 1.0))
-				farm.draw_line(b, tip, dark, 2.5)
-				_ellipse(b + (tip - b) * 0.45 + Vector2(-4, 0), 4.5 * grow + 1, 1.8, leaf)
-				_ellipse(b + (tip - b) * 0.6 + Vector2(4, 0), 4.5 * grow + 1, 1.8, leaf)
-				if ripe or (wilt and grow > 0.9):
-					var hc := fruit if ripe else Color("#7a5a30")
-					match crop.id:
-						"sunflower":
-							farm.draw_circle(tip, 6.0, hc)
-							farm.draw_circle(tip, 2.8, Color("#5a3818"))
-						"lavender", "rice":
-							_ellipse(tip + Vector2(0, 3), 2.6, 6.5, hc)
-						_:
-							_ellipse(tip + Vector2(2, 4), 3.2, 6.0, hc)
-			"bush":
-				var r := 3.0 + 6.0 * grow
-				_ellipse(b + Vector2(0, -r * 0.7), r, r * 0.8, dark)
-				_ellipse(b + Vector2(-1, -r * 0.9), r * 0.8, r * 0.65, leaf)
-				if ripe:
-					for f in [Vector2(-3, -r), Vector2(3, -r * 0.6), Vector2(0, -r * 1.3)]:
-						farm.draw_circle(b + f, 2.4, fruit)
-			"vine":
-				var r2 := 3.0 + 5.0 * grow
-				_ellipse(b + Vector2(0, -r2 * 0.6), r2 * 1.1, r2 * 0.7, leaf)
-				if ripe:
-					var fr := 3.2 if crop.id == "tomato" else 5.0
-					farm.draw_circle(b + Vector2(1, -2), fr, fruit)
-					farm.draw_circle(b + Vector2(0, -3), fr * 0.35, fruit.lightened(0.4))
-			_:   # leafy
-				var lh := 4.0 + 9.0 * grow
-				var lean := 5.0 if wilt else 0.0
-				farm.draw_colored_polygon(PackedVector2Array([b, b + Vector2(-5 + sway, -lh + lean), b + Vector2(-1, -lh * 0.5)]), leaf)
-				farm.draw_colored_polygon(PackedVector2Array([b, b + Vector2(5 + sway, -lh + lean), b + Vector2(1, -lh * 0.5)]), dark)
-				if ripe:
-					farm.draw_circle(b + Vector2(0, 1), 3.4, fruit)
-	if ripe:
-		var tw := 0.5 + 0.5 * sin(clock * 4.0 + c.x)
-		var sp := c + Vector2(12, -26)
-		farm.draw_line(sp + Vector2(-4, 0), sp + Vector2(4, 0), Color(1, 1, 0.8, tw), 1.5)
-		farm.draw_line(sp + Vector2(0, -4), sp + Vector2(0, 4), Color(1, 1, 0.8, tw), 1.5)
+	var alt := (g.x * 7 + g.y * 3) % 2
+	match st:
+		"grass":
+			return
+		"plowed":
+			_plot_sprite(c, "plowed_%d" % alt)
+		"withered":
+			_plot_sprite(c, "withered_%d" % alt)
+		"growing", "ripe":
+			var crop: Dictionary = HollowCrops.get_crop(p.crop)
+			var stage := 3
+			var grow := 1.0
+			if st == "growing":
+				var pr := _progress(p)
+				stage = 0 if pr < 0.12 else (1 if pr < 0.5 else 2)
+				# gentle stretch while growing so plants never look frozen
+				grow = 1.0 + 0.04 * sin(clock * 1.6 + float(g.x + g.y))
+			else:
+				grow = 1.0 + 0.025 * sin(clock * 3.0 + float(g.x * 2 + g.y))
+			if st == "ripe" and crop.get("night", false) and _night_now():
+				farm.draw_circle(c + Vector2(0, -8), 26.0, Color(0.75, 0.7, 1.0, 0.18))
+			_plot_sprite(c, "%s_%d" % [crop.id, stage], Color.WHITE, grow)
+			if st == "ripe":
+				var tw := 0.5 + 0.5 * sin(clock * 4.0 + c.x)
+				var sp := c + Vector2(14, -30)
+				farm.draw_line(sp + Vector2(-5, 0), sp + Vector2(5, 0), Color(1, 1, 0.8, tw), 1.6)
+				farm.draw_line(sp + Vector2(0, -5), sp + Vector2(0, 5), Color(1, 1, 0.8, tw), 1.6)
 
 
 func _draw_scenery_back() -> void:
@@ -458,23 +486,25 @@ func _draw_scenery_back() -> void:
 				farm.draw_line(a + Vector2(0, -10), b + Vector2(0, -10), Color("#e8d2a8"), 2.0)
 				farm.draw_line(a + Vector2(0, -4), b + Vector2(0, -4), Color("#e8d2a8"), 2.0)
 			farm.draw_line(a, a + Vector2(0, -14), Color("#d9b98d"), 3.0)
+	# trees behind the far fence
+	_prop("tree_pine", _iso(-1.2, -1.2), 92)
+	_prop("tree_oak", _iso(4.0, -1.6), 96)
+	_prop("tree_apple", _iso(8.5, -1.4), 84)
+	_prop("tree_pine", _iso(11.5, -1.3), 86)
 	# barn beside the farm
-	var o := _iso(-1.5, 3.0) + Vector2(-70, -10)
-	var front := PackedVector2Array([o, o + Vector2(70, 35), o + Vector2(70, -15), o + Vector2(0, -50)])
-	var side := PackedVector2Array([o + Vector2(70, 35), o + Vector2(120, 10), o + Vector2(120, -40), o + Vector2(70, -15)])
-	farm.draw_colored_polygon(front, Color("#d6443b"))
-	farm.draw_colored_polygon(side, Color("#b5352d"))
-	farm.draw_colored_polygon(PackedVector2Array([o + Vector2(0, -50), o + Vector2(70, -15), o + Vector2(95, -55), o + Vector2(25, -90)]), Color("#8c2a24"))
-	farm.draw_colored_polygon(PackedVector2Array([o + Vector2(70, -15), o + Vector2(120, -40), o + Vector2(95, -55)]), Color("#a8302a"))
-	farm.draw_colored_polygon(PackedVector2Array([o + Vector2(22, -8), o + Vector2(48, 5), o + Vector2(48, -25), o + Vector2(22, -38)]), Color("#fff3e0"))
+	if tex.has("barn"):
+		_prop("barn", _iso(-1.7, 4.2), 150)
+	_prop("hay", _iso(-1.4, 7.6), 34)
+	_prop("hay", _iso(-1.0, 8.4), 30)
 
 
 func _draw_scenery_front() -> void:
-	for t in [Vector2(GRID + 1.2, 2.0), Vector2(GRID + 1.6, 6.5), Vector2(3.0, GRID + 1.4), Vector2(8.0, GRID + 1.2)]:
-		var b := _iso(t.x, t.y)
-		farm.draw_line(b, b + Vector2(0, -22), Color("#7a4f2a"), 5.0)
-		_ellipse(b + Vector2(0, -36), 18, 16, Color("#2f8a3b"))
-		_ellipse(b + Vector2(-5, -41), 12, 10, Color("#3fa34d"))
+	_prop("tree_apple", _iso(GRID + 1.3, 2.0), 86)
+	_prop("tree_oak", _iso(GRID + 1.6, 6.8), 96)
+	_prop("bush", _iso(GRID + 1.1, 10.0), 34)
+	_prop("tree_pine", _iso(3.0, GRID + 1.5), 90)
+	_prop("sign", _iso(6.0, GRID + 0.9), 36)
+	_prop("bush", _iso(8.5, GRID + 1.0), 32)
 
 
 func _draw_fireflies() -> void:
@@ -532,6 +562,13 @@ func _label(text: String, size: int = 18, col: Color = C_INK) -> Label:
 
 
 func _icon(kind: String) -> Control:
+	if tex.has(kind):
+		var tr := TextureRect.new()
+		tr.texture = tex[kind]
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.custom_minimum_size = Vector2(28, 28)
+		return tr
 	var c := Control.new()
 	c.custom_minimum_size = Vector2(24, 24)
 	c.draw.connect(func():
@@ -655,8 +692,8 @@ func _build_ui() -> void:
 	var bar := PanelContainer.new()
 	bar.add_theme_stylebox_override("panel", _box(Color("#fff7e6ee"), C_EDGE, 20, 12))
 	bar.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.position = Vector2(-250, -84)
-	bar.custom_minimum_size = Vector2(500, 0)
+	bar.position = Vector2(-300, -84)
+	bar.custom_minimum_size = Vector2(600, 0)
 	root.add_child(bar)
 	var bh := HBoxContainer.new()
 	bh.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -665,12 +702,20 @@ func _build_ui() -> void:
 	for t in [[Tool.HAND, "Hand", Color("#4c9be8")], [Tool.PLOW, "Plow", Color("#b5733a")], [Tool.PLANT, "Seeds", Color("#3fae55")]]:
 		var b := _button(t[1], t[2])
 		b.custom_minimum_size = Vector2(130, 52)
+		var ic: String = {Tool.HAND: "can", Tool.PLOW: "shovel", Tool.PLANT: "seeds"}[t[0]]
+		if tex.has(ic):
+			b.icon = tex[ic]
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 30)
 		var tid: int = t[0]
 		b.pressed.connect(func(): _pick_tool(tid))
 		bh.add_child(b)
 		tool_btns[tid] = b
 	var mk := _button("Market", Color("#e8853a"))
 	mk.custom_minimum_size = Vector2(120, 52)
+	if tex.has("coin"):
+		mk.icon = tex.coin
+		mk.add_theme_constant_override("icon_max_width", 28)
 	mk.pressed.connect(_open_market)
 	bh.add_child(mk)
 
@@ -741,6 +786,11 @@ func _open_market() -> void:
 		b.add_theme_font_size_override("font_size", 15)
 		b.custom_minimum_size = Vector2(172, 78)
 		b.disabled = locked
+		var ct := "%s_3" % c.id
+		if tex.has(ct):
+			b.icon = tex[ct]
+			b.add_theme_constant_override("icon_max_width", 52)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var cid: String = c.id
 		b.pressed.connect(func():
 			seed = cid
