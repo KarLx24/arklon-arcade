@@ -51,8 +51,7 @@ var xp_bar: ProgressBar
 var lbl_info: Label
 var toast: Label
 var tool_btns := {}
-var market: PanelContainer
-var market_grid: GridContainer
+var market: Control
 
 const C_INK := Color("#2b1d0e")
 const C_PANEL := Color("#fff7e6")
@@ -522,6 +521,7 @@ func _load_art() -> void:
 	for c in HollowCrops.LIST:
 		for i in 4:
 			_tex("%s_%d" % [c.id, i])
+		_tex("%s_icon" % c.id)
 	for n in ["plowed_0", "plowed_1", "withered_0", "withered_1", "grass", "barn", "tree_apple", "tree_pine",
 			"tree_oak", "bush", "hay", "sign", "coin", "acorn", "star", "can", "shovel", "seeds"]:
 		_tex(n)
@@ -923,62 +923,333 @@ func _build_ui() -> void:
 	_build_market(root)
 
 
+# ---------------------------------------------------------------- market (classic layout)
+
+const MK_TABS := ["Seeds", "Trees", "Animals", "Buildings", "Decorations", "Specials"]
+const MK_PER_PAGE := 8
+const MK_GREEN := Color("#4f9a2a")
+const MK_GREEN_DK := Color("#2f6b14")
+const MK_SKY := Color("#e9f6d6")
+var market_tab := 0
+var market_page := 0
+var market_tabs: HBoxContainer
+var market_body: Control
+var market_page_lbl: Label
+var market_prev: Button
+var market_next: Button
+var market_coins: Label
+
+
 func _build_market(root: Control) -> void:
-	market = PanelContainer.new()
-	market.add_theme_stylebox_override("panel", _box(C_PANEL, C_EDGE, 22, 18))
-	market.set_anchors_preset(Control.PRESET_CENTER)
-	market.custom_minimum_size = Vector2(760, 0)
-	market.position = Vector2(-380, -250)
+	market = Control.new()
+	market.set_anchors_preset(Control.PRESET_FULL_RECT)
 	market.visible = false
 	root.add_child(market)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.38)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	market.add_child(dim)
+
+	var frame := PanelContainer.new()
+	var fs := _box(MK_SKY, MK_GREEN_DK, 24, 0)
+	fs.set_border_width_all(6)
+	fs.shadow_size = 14
+	fs.shadow_color = Color(0, 0, 0, 0.35)
+	frame.add_theme_stylebox_override("panel", fs)
+	frame.set_anchors_preset(Control.PRESET_CENTER)
+	frame.custom_minimum_size = Vector2(1010, 600)
+	frame.position = Vector2(-505, -312)
+	market.add_child(frame)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	market.add_child(v)
-	var head := HBoxContainer.new()
-	v.add_child(head)
-	var title := _label("Market · Seeds", 26)
+	v.add_theme_constant_override("separation", 0)
+	frame.add_child(v)
+
+	# title bar
+	var bar := PanelContainer.new()
+	var bs := StyleBoxFlat.new()
+	bs.bg_color = MK_GREEN
+	bs.corner_radius_top_left = 18
+	bs.corner_radius_top_right = 18
+	bs.content_margin_left = 22
+	bs.content_margin_right = 12
+	bs.content_margin_top = 8
+	bs.content_margin_bottom = 8
+	bs.border_width_bottom = 4
+	bs.border_color = MK_GREEN_DK
+	bar.add_theme_stylebox_override("panel", bs)
+	v.add_child(bar)
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 12)
+	bar.add_child(hb)
+	var title := _label("Market", 34, Color.WHITE)
+	title.add_theme_color_override("font_outline_color", MK_GREEN_DK)
+	title.add_theme_constant_override("outline_size", 8)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	var close := _button("Close", Color("#5b6b7a"))
-	close.pressed.connect(func(): market.visible = false)
-	head.add_child(close)
-	market_grid = GridContainer.new()
-	market_grid.columns = 4
-	market_grid.add_theme_constant_override("h_separation", 10)
-	market_grid.add_theme_constant_override("v_separation", 10)
-	v.add_child(market_grid)
+	hb.add_child(title)
+	var pill := _pill("coin")
+	market_coins = pill[1]
+	hb.add_child(pill[0])
+	var x := _round_button("X", Color("#d9432f"), 46)
+	x.pressed.connect(func(): market.visible = false)
+	hb.add_child(x)
+
+	# tabs
+	var tab_wrap := MarginContainer.new()
+	tab_wrap.add_theme_constant_override("margin_left", 18)
+	tab_wrap.add_theme_constant_override("margin_top", 12)
+	v.add_child(tab_wrap)
+	market_tabs = HBoxContainer.new()
+	market_tabs.add_theme_constant_override("separation", 6)
+	tab_wrap.add_child(market_tabs)
+	for i in MK_TABS.size():
+		var t := Button.new()
+		t.text = MK_TABS[i]
+		t.focus_mode = Control.FOCUS_NONE
+		t.custom_minimum_size = Vector2(140, 44)
+		t.add_theme_font_size_override("font_size", 19)
+		var idx := i
+		t.pressed.connect(func():
+			market_tab = idx
+			market_page = 0
+			_fill_market())
+		market_tabs.add_child(t)
+
+	# body: arrows either side of the item grid
+	var body_panel := PanelContainer.new()
+	var bp := _box(Color("#fffdf3"), Color("#b9d99a"), 16, 14)
+	bp.shadow_size = 0
+	body_panel.add_theme_stylebox_override("panel", bp)
+	var bw := MarginContainer.new()
+	for side in ["margin_left", "margin_right", "margin_bottom"]:
+		bw.add_theme_constant_override(side, 14)
+	bw.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(bw)
+	bw.add_child(body_panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	body_panel.add_child(row)
+	market_prev = _round_button("<", Color("#f2a53a"), 52)
+	market_prev.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	market_prev.pressed.connect(func():
+		market_page -= 1
+		_fill_market())
+	row.add_child(market_prev)
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 6)
+	row.add_child(mid)
+	market_body = CenterContainer.new()
+	market_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	mid.add_child(market_body)
+	market_page_lbl = _label("", 15, Color("#6b7a5a"))
+	market_page_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mid.add_child(market_page_lbl)
+	market_next = _round_button(">", Color("#f2a53a"), 52)
+	market_next.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	market_next.pressed.connect(func():
+		market_page += 1
+		_fill_market())
+	row.add_child(market_next)
+
+
+func _round_button(text: String, bg: Color, d: int) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(d, d)
+	b.add_theme_font_size_override("font_size", int(d * 0.5))
+	for st in ["normal", "hover", "pressed", "disabled"]:
+		var col := bg
+		if st == "hover":
+			col = bg.lightened(0.15)
+		elif st == "pressed":
+			col = bg.darkened(0.15)
+		elif st == "disabled":
+			col = Color("#d8d2c4")
+		var s := _box(col, col.darkened(0.35), d / 2, 0)
+		s.set_border_width_all(3)
+		b.add_theme_stylebox_override(st, s)
+	for st in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(st, Color.WHITE)
+	b.add_theme_color_override("font_disabled_color", Color("#b5ad9e"))
+	b.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.35))
+	b.add_theme_constant_override("outline_size", 4)
+	return b
 
 
 func _open_market() -> void:
-	for ch in market_grid.get_children():
-		ch.queue_free()
-	var lvl := _level()
-	for c in HollowCrops.LIST:
-		var locked := lvl < int(c.lvl)
-		var stars := ""
-		var n := int(harvests.get(c.id, 0))
-		for need in [50, 150, 400]:
-			stars += "*" if n >= need else "·"
-		var text := "%s\n%s  ·  %d > %d\n+%d XP  %s" % [c.name, HollowCrops.fmt_time(float(c.grow)) if not c.get("night", false) else "overnight", c.seed, c.sell, c.xp, stars]
-		if locked:
-			text = "%s\nLevel %d" % [c.name, c.lvl]
-		var b := _button(text, Color("#3fae55") if c.id != seed else Color("#e8853a"))
-		b.add_theme_font_size_override("font_size", 15)
-		b.custom_minimum_size = Vector2(172, 78)
-		b.disabled = locked
-		var ct := "%s_3" % c.id
-		if tex.has(ct):
-			b.icon = tex[ct]
-			b.add_theme_constant_override("icon_max_width", 52)
-			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var cid: String = c.id
-		b.pressed.connect(func():
-			seed = cid
-			_pick_tool(Tool.PLANT)
-			market.visible = false
-			_save())
-		market_grid.add_child(b)
+	market_tab = 0
+	# open on the page with the seed you're using
+	var idx := 0
+	for i in HollowCrops.LIST.size():
+		if HollowCrops.LIST[i].id == seed:
+			idx = i
+	market_page = idx / MK_PER_PAGE
+	_fill_market()
 	market.visible = true
+
+
+func _fill_market() -> void:
+	market_coins.text = str(coins - reserved)
+	for i in market_tabs.get_child_count():
+		var t: Button = market_tabs.get_child(i)
+		var on := i == market_tab
+		var col := Color("#fffdf3") if on else Color("#9fcf6e")
+		for st in ["normal", "hover", "pressed"]:
+			var s := StyleBoxFlat.new()
+			s.bg_color = col if st != "hover" or on else col.lightened(0.12)
+			s.corner_radius_top_left = 14
+			s.corner_radius_top_right = 14
+			s.border_width_top = 3
+			s.border_width_left = 3
+			s.border_width_right = 3
+			s.border_color = Color("#b9d99a") if on else MK_GREEN
+			s.content_margin_left = 12
+			s.content_margin_right = 12
+			t.add_theme_stylebox_override(st, s)
+		var fc := MK_GREEN_DK if on else Color.WHITE
+		for st in ["font_color", "font_hover_color", "font_pressed_color"]:
+			t.add_theme_color_override(st, fc)
+		t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.0 if on else 0.3))
+		t.add_theme_constant_override("outline_size", 0 if on else 4)
+	for ch in market_body.get_children():
+		ch.queue_free()
+
+	if market_tab != 0:
+		market_prev.disabled = true
+		market_next.disabled = true
+		market_page_lbl.text = ""
+		var soon := VBoxContainer.new()
+		soon.add_theme_constant_override("separation", 10)
+		var lock := _padlock(64)
+		lock.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		soon.add_child(lock)
+		var l := _label("%s are coming in a later update" % MK_TABS[market_tab], 24, MK_GREEN_DK)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		soon.add_child(l)
+		var l2 := _label("For now, grow crops to level up and unlock new seeds.", 16, Color("#6b7a5a"))
+		l2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		soon.add_child(l2)
+		market_body.add_child(soon)
+		return
+
+	var items: Array = HollowCrops.LIST
+	var pages := int(ceil(float(items.size()) / MK_PER_PAGE))
+	market_page = clampi(market_page, 0, pages - 1)
+	market_prev.disabled = market_page == 0
+	market_next.disabled = market_page >= pages - 1
+	market_page_lbl.text = "Page %d of %d" % [market_page + 1, pages]
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	market_body.add_child(grid)
+	for i in range(market_page * MK_PER_PAGE, mini(items.size(), (market_page + 1) * MK_PER_PAGE)):
+		grid.add_child(_market_card(items[i]))
+
+
+func _market_card(c: Dictionary) -> Control:
+	var lvl := _level()
+	var locked := lvl < int(c.lvl)
+	var chosen: bool = c.id == seed and not locked
+	var card := PanelContainer.new()
+	var cs := _box(Color("#ffffff") if not locked else Color("#ece8df"), Color("#f2a53a") if chosen else Color("#cfe3b8"), 14, 8)
+	cs.set_border_width_all(4 if chosen else 3)
+	card.add_theme_stylebox_override("panel", cs)
+	card.custom_minimum_size = Vector2(196, 0)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 3)
+	card.add_child(v)
+
+	var name := _label(c.name, 19, C_INK if not locked else Color("#8a8275"))
+	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(name)
+	# mastery stars
+	var stars := HBoxContainer.new()
+	stars.alignment = BoxContainer.ALIGNMENT_CENTER
+	stars.add_theme_constant_override("separation", 2)
+	var n := int(harvests.get(c.id, 0))
+	for need in [50, 150, 400]:
+		var s := _icon("star")
+		s.custom_minimum_size = Vector2(16, 16)
+		s.modulate = Color.WHITE if n >= need else Color(0.3, 0.3, 0.3, 0.35)
+		stars.add_child(s)
+	v.add_child(stars)
+
+	# picture on a soft spotlight
+	var pic_bg := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color("#eef7e1") if not locked else Color("#e2ded4")
+	ps.set_corner_radius_all(60)
+	pic_bg.add_theme_stylebox_override("panel", ps)
+	pic_bg.custom_minimum_size = Vector2(120, 104)
+	pic_bg.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var pic := TextureRect.new()
+	var key := "%s_icon" % c.id
+	if tex.has(key):
+		pic.texture = tex[key]
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.custom_minimum_size = Vector2(124, 104)
+	if locked:
+		pic.modulate = Color(0.55, 0.55, 0.55, 0.8)
+	pic_bg.add_child(pic)
+	v.add_child(pic_bg)
+
+	var grow := "Grows overnight" if c.get("night", false) else "Grows in " + _nice_time(float(c.grow))
+	var info := _label("%s\nSells for %d  ·  +%d XP" % [grow, c.sell, c.xp], 14, Color("#5d6b4c") if not locked else Color("#9a9285"))
+	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(info)
+
+	if locked:
+		var lk := HBoxContainer.new()
+		lk.alignment = BoxContainer.ALIGNMENT_CENTER
+		lk.add_theme_constant_override("separation", 6)
+		lk.custom_minimum_size = Vector2(0, 40)
+		lk.add_child(_padlock(22))
+		lk.add_child(_label("Level %d" % c.lvl, 18, Color("#8a8275")))
+		v.add_child(lk)
+		return card
+
+	var buy := _button("", Color("#f2a53a") if chosen else Color("#3fae55"))
+	buy.custom_minimum_size = Vector2(0, 40)
+	if chosen:
+		buy.text = "Planting"
+	else:
+		buy.text = "Buy  %d" % c.seed
+		if tex.has("coin"):
+			buy.icon = tex.coin
+			buy.add_theme_constant_override("icon_max_width", 22)
+	var cid: String = c.id
+	buy.pressed.connect(func():
+		seed = cid
+		_pick_tool(Tool.PLANT)
+		market.visible = false
+		_toast("Seeds ready: click plowed plots to plant %s" % HollowCrops.get_crop(cid).name)
+		_save())
+	v.add_child(buy)
+	return card
+
+
+func _nice_time(secs: float) -> String:
+	if secs < 3600.0:
+		return "%d min" % int(round(secs / 60.0))
+	var h := secs / 3600.0
+	return ("%d hours" % int(h)) if h >= 2.0 else "1 hour"
+
+
+func _padlock(d: int) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(d, d)
+	c.draw.connect(func():
+		var s := float(d)
+		c.draw_arc(Vector2(s * 0.5, s * 0.42), s * 0.24, PI, TAU, 16, Color("#8a8275"), s * 0.1)
+		c.draw_rect(Rect2(s * 0.18, s * 0.42, s * 0.64, s * 0.5), Color("#b0a796"))
+		c.draw_rect(Rect2(s * 0.18, s * 0.42, s * 0.64, s * 0.5), Color("#8a8275"), false, maxf(1.5, s * 0.05))
+		c.draw_circle(Vector2(s * 0.5, s * 0.64), s * 0.07, Color("#6e665a"))
+	)
+	return c
 
 
 func _pick_tool(t: int) -> void:
