@@ -26,6 +26,19 @@ var clock := 0.0
 var force_night := -1           # -1 = follow the real clock
 var demo := false               # ?demo: show every crop at every stage, never saved
 
+# the farmer (walks to each job, works, moves on)
+var jobs: Array = []             # queued {g, kind, cost, crop}
+var pending := {}                # "x,y" -> kind, so a tile can't be queued twice
+var reserved := 0                # coins promised to queued jobs
+var hero_pos := Vector2(5.5, 7.6)  # in grid units (tile centre = x+0.5, y+0.5)
+var hero_state := "wave"         # idle | walk | work | wave
+var hero_t := 0.0                # time in the current state
+var hero_back := false           # facing away from the camera
+var hero_flip := false
+var hero_pose := "hoe"
+const HERO_SPEED := 4.2          # tiles per second
+const HERO_WORK := 0.42          # seconds per job
+
 var farm: Node2D
 var fx: Node2D
 var night_mod: CanvasModulate
@@ -205,30 +218,76 @@ func _level() -> int:
 
 # ---------------------------------------------------------------- actions
 
+# Like the original, a click doesn't change the tile straight away: it adds a job
+# to the farmer's queue. The farmer walks over, does the work, then the tile changes.
 func _act(g: Vector2i) -> void:
 	if g.x < 0 or g.y < 0 or g.x >= GRID or g.y >= GRID:
 		return
 	var k := _key(g)
+	if pending.has(k):
+		return
 	var p: Dictionary = plots.get(k, {})
 	var st := _state(p)
 	match st:
 		"grass":
 			if tool == Tool.PLOW or tool == Tool.PLANT:
-				_plow(g)
+				if coins - reserved < HollowCrops.PLOW_COST:
+					_toast("Not enough coins to plow")
+					return
+				_enqueue(g, "plow", HollowCrops.PLOW_COST)
 			else:
 				_toast("Pick the Plow to turn grass into a plot")
 		"plowed":
 			if tool == Tool.PLOW:
 				return
-			_plant(g)
+			var c: Dictionary = HollowCrops.get_crop(seed)
+			if c.is_empty():
+				return
+			if _level() < int(c.lvl):
+				_toast("%s unlocks at level %d" % [c.name, c.lvl])
+				return
+			if coins - reserved < int(c.seed):
+				_toast("Not enough coins for %s seeds" % c.name)
+				return
+			_enqueue(g, "plant", int(c.seed), seed)
 		"ripe":
-			_harvest(g)
+			_enqueue(g, "harvest", 0)
 		"withered":
-			plots[k] = {"s": "plowed"}
-			_float(g, "Cleared", Color("#e9d7b5"))
-			_save()
+			_enqueue(g, "clear", 0)
 		"growing":
 			pass
+
+
+func _enqueue(g: Vector2i, kind: String, cost: int, crop: String = "") -> void:
+	reserved += cost
+	pending[_key(g)] = kind
+	jobs.append({"g": g, "kind": kind, "cost": cost, "crop": crop})
+	_refresh_ui()
+
+
+func _do_job(j: Dictionary) -> void:
+	var g: Vector2i = j.g
+	reserved -= int(j.cost)
+	pending.erase(_key(g))
+	var st := _state(plots.get(_key(g), {}))
+	match j.kind:
+		"plow":
+			if st == "grass":
+				_plow(g)
+		"plant":
+			if st == "plowed":
+				var keep := seed
+				seed = j.crop
+				_plant(g)
+				seed = keep
+		"harvest":
+			if st == "ripe":
+				_harvest(g)
+		"clear":
+			if st == "withered":
+				plots[_key(g)] = {"s": "plowed"}
+				_float(g, "Cleared", Color("#e9d7b5"))
+				_save()
 
 
 func _plow(g: Vector2i) -> void:
@@ -317,10 +376,110 @@ func _unhandled_input(e: InputEvent) -> void:
 			_act(t)
 
 
+
+# ---------------------------------------------------------------- the farmer
+
+func _stand_spot(g: Vector2i) -> Vector2:
+	# just off the plot's lower-left edge, so the farmer stands beside it, facing it
+	return Vector2(g.x + 0.5, g.y + 1.08)
+
+
+func _update_hero(delta: float) -> void:
+	hero_t += delta
+	if hero_state == "work":
+		if hero_t >= HERO_WORK / _hurry():
+			_do_job(jobs.pop_front())
+			_set_hero("idle")
+		return
+	if jobs.is_empty():
+		if hero_state == "walk":
+			_set_hero("idle")
+		elif hero_state == "wave" and hero_t > 1.6:
+			_set_hero("idle")
+		return
+	var j: Dictionary = jobs[0]
+	var target := _stand_spot(j.g)
+	var to := target - hero_pos
+	var step := HERO_SPEED * _hurry() * delta
+	if to.length() <= step:
+		hero_pos = target
+		hero_pose = {"plow": "hoe", "clear": "hoe", "plant": "seeds", "harvest": "basket"}[j.kind]
+		hero_back = false
+		hero_flip = false
+		_set_hero("work")
+		return
+	hero_pos += to.normalized() * step
+	if hero_state != "walk":
+		_set_hero("walk")
+	var screen := _iso(to.x, to.y)
+	hero_back = screen.y < -0.01
+	# front frames walk down-right and back frames walk up-left; mirror for the other two
+	hero_flip = (screen.x < 0.0) if not hero_back else (screen.x > 0.0)
+
+
+func _hurry() -> float:
+	# a long queue makes the farmer hustle so big drags don't drag on
+	return 1.0 + minf(2.0, float(jobs.size()) / 8.0)
+
+
+func _set_hero(st: String) -> void:
+	hero_state = st
+	hero_t = 0.0
+
+
+func _hero_frame() -> String:
+	match hero_state:
+		"walk":
+			var f := int(hero_t * 9.0 * _hurry()) % 4
+			return ("walk_back_%d" if hero_back else "walk_front_%d") % f
+		"work":
+			return "act_" + hero_pose
+		"wave":
+			return "act_wave"
+	return "walk_front_1"
+
+
+func _draw_hero() -> void:
+	var name := "hero_" + _hero_frame()
+	var foot := _iso(hero_pos.x, hero_pos.y)
+	if not tex.has(name):
+		# placeholder until the art is in
+		farm.draw_circle(foot + Vector2(0, -22), 10, Color("#e8b48a"))
+		return
+	var t: Texture2D = tex[name]
+	var h := HERO_H
+	var w := h * t.get_width() / t.get_height()
+	var bob := 0.0
+	var squash := 1.0
+	if hero_state == "idle":
+		squash = 1.0 + 0.018 * sin(clock * 2.6)
+	elif hero_state == "work":
+		var k := hero_t / (HERO_WORK / _hurry())
+		squash = 1.0 - 0.06 * sin(k * PI)
+	var size := Vector2(w, h * squash)
+	var origin := foot - Vector2(w * HERO_FOOT.x, size.y * HERO_FOOT.y + bob)
+	if hero_flip:
+		farm.draw_set_transform(Vector2(foot.x * 2.0, 0), 0.0, Vector2(-1, 1))
+	farm.draw_texture_rect(t, Rect2(origin, size), false)
+	farm.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_pending(g: Vector2i, kind: String) -> void:
+	var c := _iso(g.x, g.y) + Vector2(0, TH * 0.5)
+	var pts := _diamond(_iso(g.x, g.y), 0.86)
+	pts.append(pts[0])
+	var a := 0.55 + 0.35 * sin(clock * 5.0)
+	farm.draw_polyline(pts, Color(1.0, 0.9, 0.45, a), 2.0)
+	var ic: String = {"plow": "shovel", "clear": "shovel", "plant": "seeds", "harvest": "coin"}[kind]
+	if tex.has(ic):
+		var t: Texture2D = tex[ic]
+		farm.draw_texture_rect(t, Rect2(c + Vector2(-9, -34), Vector2(18, 18)), false, Color(1, 1, 1, 0.9))
+
 # ---------------------------------------------------------------- per frame
 
 func _process(delta: float) -> void:
 	clock += delta
+	_update_hero(delta)
 	farm.queue_redraw()
 	night_mod.color = _sky_tint()
 	_update_info()
@@ -366,6 +525,17 @@ func _load_art() -> void:
 	for n in ["plowed_0", "plowed_1", "withered_0", "withered_1", "grass", "barn", "tree_apple", "tree_pine",
 			"tree_oak", "bush", "hay", "sign", "coin", "acorn", "star", "can", "shovel", "seeds"]:
 		_tex(n)
+	_load_hero()
+
+
+const HERO_H := 90.0               # farmer height in game units (a tile is 64 wide)
+var HERO_FOOT := Vector2(0.5, 0.97)  # where the feet sit inside a frame (from hero.json)
+
+
+func _load_hero() -> void:
+	for n in ["walk_front_0", "walk_front_1", "walk_front_2", "walk_front_3", "walk_back_0", "walk_back_1",
+			"walk_back_2", "walk_back_3", "act_hoe", "act_seeds", "act_basket", "act_wave"]:
+		_tex("hero_" + n)
 
 
 func _tex(n: String) -> void:
@@ -427,12 +597,22 @@ func _draw_farm() -> void:
 			if (gx + gy) % 2 == 0:
 				farm.draw_colored_polygon(_diamond(_iso(gx, gy)), Color(1, 1, 1, 0.045))
 	_draw_scenery_back()
+	var hero_depth := hero_pos.x + hero_pos.y
+	var hero_drawn := false
 	for d in range(0, GRID * 2 - 1):
+		if not hero_drawn and float(d) + 1.0 > hero_depth:
+			_draw_hero()
+			hero_drawn = true
 		for gx in range(0, GRID):
 			var gy := d - gx
 			if gy < 0 or gy >= GRID:
 				continue
 			_draw_tile(Vector2i(gx, gy))
+	if not hero_drawn:
+		_draw_hero()
+	for k in pending:
+		var parts: PackedStringArray = k.split(",")
+		_draw_pending(Vector2i(int(parts[0]), int(parts[1])), pending[k])
 	_draw_scenery_front()
 	if hover.x >= 0 and hover.y >= 0 and hover.x < GRID and hover.y < GRID:
 		var pts := _diamond(_iso(hover.x, hover.y))
@@ -807,7 +987,7 @@ func _pick_tool(t: int) -> void:
 
 
 func _refresh_ui() -> void:
-	lbl_coins.text = str(coins)
+	lbl_coins.text = str(coins - reserved)   # queued jobs already show as spent
 	lbl_acorns.text = str(acorns)
 	var lvl := _level()
 	var lo := HollowCrops.xp_for_level(lvl)
@@ -823,6 +1003,14 @@ func _refresh_ui() -> void:
 
 
 func _update_info() -> void:
+	var queue_note := ""
+	if jobs.size() > 1:
+		queue_note = "   ·   farmer has %d jobs" % jobs.size()
+	_update_tile_info()
+	lbl_info.text += queue_note
+
+
+func _update_tile_info() -> void:
 	if hover.x < 0 or hover.y < 0 or hover.x >= GRID or hover.y >= GRID:
 		lbl_info.text = ""
 		return
