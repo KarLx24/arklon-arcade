@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arklon Arcade · Arklon Labs</title>
-<meta name="description" content="Arklon Arcade: tribute remakes of the classic Facebook games, all in one place. By Arklon Labs.">
+<meta name="description" content="Arklon Arcade: our own originals and tribute remakes of the classic Facebook games, all in one place. By Arklon Labs.">
 <meta name="theme-color" content="#04090D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,10 +30,13 @@
   <nav class="filters" aria-label="Filter games">
     <button class="chip on" data-filter="all">All games <span></span></button>
     <button class="chip" data-filter="playable">Play now <span></span></button>
+    <button class="chip" data-filter="ideas">Ideas <span></span></button>
+    <button class="chip" data-filter="originals">Originals <span></span></button>
     <button class="chip" data-filter="batch1">Batch 1 <span></span></button>
     <button class="chip" data-filter="batch2">Batch 2 <span></span></button>
-    <button class="chip" data-filter="extras">Extras <span></span></button>
+    <button class="chip" data-filter="more">Later <span></span></button>
   </nav>
+  <div class="summary" id="summary"></div>
 
   <div id="groups"></div>
 </main>
@@ -55,7 +58,16 @@
       <ul id="sheet-features"></ul>
       <div class="track" id="sheet-track" aria-label="Build progress"></div>
       <div class="sheet-cta" id="sheet-cta"></div>
+      <div id="sheet-cast"></div>
+      <div id="sheet-files"></div>
     </div>
+  </div>
+</div>
+
+<div class="reel" id="reel" hidden>
+  <div class="reel-card" role="dialog" aria-modal="true" aria-label="Demo video">
+    <button class="x reel-x" aria-label="Close demo">&times;</button>
+    <video controls playsinline preload="none"></video>
   </div>
 </div>
 

@@ -448,19 +448,21 @@
   }
 
   // Image-sequence preview (used for Space Maintenance Station: the station growing floor by floor)
-  function sequence(frames) {
+  function sequence(frames, labels = ["Day 1", "Day 3", "Day 6", "Day 9", "Day 12"]) {
     const imgs = frames.map(src => { const i = new Image(); i.src = src; return i; });
     return (c, t) => {
       const n = imgs.length, f = Math.min(n - 1, Math.floor(t / (LEN / n))), k = (t % (LEN / n)) / (LEN / n);
+      // A single wide picture pans slowly from left to right.
+      const at = n === 1 ? .15 + .7 * (t / LEN) : .5;
       const draw = (img, alpha, zoom) => {
         if (!img.complete || !img.naturalWidth) return;
         const s = Math.max(W / img.naturalWidth, H / img.naturalHeight) * zoom, w = img.naturalWidth * s, h = img.naturalHeight * s;
-        c.globalAlpha = alpha; c.drawImage(img, (W - w) / 2, (H - h) * .58, w, h); c.globalAlpha = 1;
+        c.globalAlpha = alpha; c.drawImage(img, (W - w) * at, (H - h) * .58, w, h); c.globalAlpha = 1;
       };
       c.fillStyle = "#0b0f18"; c.fillRect(0, 0, W, H);
       draw(imgs[f], 1, 1.04 + t * .012);
       if (f < n - 1 && k > .7) draw(imgs[f + 1], (k - .7) / .3, 1.04 + t * .012);
-      txt(c, ["Day 1", "Day 3", "Day 6", "Day 9", "Day 12"][f] || "", 20, 30, 18, "#fff");
+      txt(c, labels[f] || "", 20, 30, 18, "#fff");
     };
   }
 
@@ -468,13 +470,13 @@
     LEN, STILL,
     has: slug => !!S[slug],
     mount(cv, slug, opts = {}) {
-      const scene = opts.frames ? sequence(opts.frames) : S[slug];
+      const scene = opts.frames ? sequence(opts.frames, opts.labels) : S[slug];
       if (!scene) return null;
       const c = setupCanvas(cv);
       let raf = 0, start = 0, playing = false;
-      const still = () => scene(c, opts.frames ? 0.1 : STILL);
+      const still = () => scene(c, opts.frames ? (opts.frames.length === 1 ? LEN / 2 : 0.1) : STILL);
       ready.then(still);
-      if (opts.frames) setTimeout(still, 400);
+      if (opts.frames) opts.frames.forEach(src => { const i = new Image(); i.onload = () => setTimeout(() => { if (!playing) still(); }, 60); i.src = src; });
       function loop(now) {
         const t = Math.max(0, (now - start) / 1000);
         scene(c, Math.min(t, LEN - .001));

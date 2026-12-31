@@ -1,6 +1,6 @@
 # Arklon Arcade
 
-Tribute remakes of the classic Facebook games, all in one game center. An Arklon Labs project.
+Our own games and tribute remakes of the classic Facebook games, all in one game center. An Arklon Labs project.
 
 **Live:** https://games.arklonlabs.com (GitHub Pages)
 
@@ -9,7 +9,7 @@ Tribute remakes of the classic Facebook games, all in one game center. An Arklon
 | Folder | What's in it |
 |---|---|
 | `index.html`, `hub/` | The game center: the featured game, filters and one card per game. Every card comes from `hub/games.js`. |
-| `hub/art/` | Card art. These are placeholders; swap any of them for painted art and update the path in `hub/games.js`. |
+| `hub/art/` | Card art: screenshots of the real games, and concept pictures for the ideas. |
 | `games/arcade/` | The Godot web build. Every game runs from it: `games/arcade/index.html?game=<game>`. |
 | `hub/previews/` | Real gameplay clips (5 s) that play on each card on hover. |
 | `godot/` | One Godot 4.7 project shared by all the games. `shared/` holds the account, coins and save system every game uses; `games/<game>/` holds each game's own scenes. |
@@ -19,19 +19,25 @@ Tribute remakes of the classic Facebook games, all in one game center. An Arklon
 
 | Game | Tribute to | Status |
 |---|---|---|
-| Space Maintenance Station | the Foundation: Galactic Frontier ad | Coming to iOS and Android (separate commercial app, not in this repo) |
-| Pocket Pets | Pet Society | Up next |
-| Harvest Hollow | FarmVille | Playable prototype (farm basics) |
-| Bistro Block | Restaurant City | Planned |
-| Turbo Karts | Krazy Kart | Planned |
-| Critter Clash | Wild Ones, with GunBound-style wind | Planned |
-| Frost Climb | Icy Tower | Planned |
-| Bubble Bay | Bubble Safari / Bubble Witch Saga | Planned |
-| Club Neon | Nightclub City | Planned |
-| Street Syndicate | Mafia Wars | Planned |
-| Yard Beasts | Backyard Monsters | Planned |
-| Skyline Town | CityVille | Planned |
-| Reef Tank | Happy Aquarium | Planned |
+| Tides of the Moonpearl | Our own original | Playable on arklonlabs.com |
+| Wriggle Down | Our own original | Playable on arklonlabs.com |
+| Halvenstar | Our own original | Playable on arklonlabs.com |
+| Odd Sock | Our own original | Prototype, on hold |
+| Space Maintenance Station | the Foundation: Galactic Frontier ad | Playable on arklonlabs.com (separate commercial app, not in this repo) |
+| Hue Wash | Our own original | Playable on arklonlabs.com |
+| Untitled card game | Our own original | Idea |
+| Lintlings (was Pocket Pets) | Pet Society | Idea, up next |
+| Weatherwick (was Harvest Hollow) | FarmVille | Playable prototype (farm basics, still in the code as Harvest Hollow) |
+| Nine Floor Supper (was Bistro Block) | Restaurant City | Idea |
+| Parcel Derby (was Turbo Karts) | Krazy Kart | Idea |
+| The Pear War (was Critter Clash) | Wild Ones (with GunBound touches) | Idea |
+| Quiet Upstairs (was Frost Climb) | Icy Tower | Idea |
+| Word Got Out (was Bubble Bay) | Bubble Safari and Bubble Witch Saga | Idea |
+| Long Shadow Club (was Club Neon) | Nightclub City | Idea |
+| Owe Me One (was Street Syndicate) | Mafia Wars | Idea |
+| Halfbuilts (was Yard Beasts) | Backyard Monsters | Idea |
+| Misprint (was Skyline Town) | CityVille | Idea |
+| Tunefin (was Reef Tank) | Happy Aquarium | Idea |
 
 Names are working titles.
 
