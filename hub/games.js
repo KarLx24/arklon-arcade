@@ -1,18 +1,17 @@
 // Every card in the game center comes from this list.
 // To add or update a game, edit its entry here. Nothing else in the hub needs to change.
-//   status: "playable" | "next" | "paused" | "planned"
-//   stage:  0 = idea, 1 = planning, 2 = prototype, 3 = playable
-//   path:   where the built game lives (only for playable games)
-//   The card thumbnail is a live gameplay preview from hub/previews.js (plays 5 s on hover).
-//   group:  "originals" | "batch1" | "batch2" | "more"
-//   was:    optional earlier working title
-//   cast:   optional characters, as [name, line]
-//   concept: optional concept picture, shown under the details of a game that already has a real clip
-//   labels: captions for frames ([] = none)
-//   frames: optional image sequence to use as the preview instead
-//   preview: optional recorded clip (.webm/.mp4) of the real game, used once a game is built
-// The first playable game in the list is the featured one at the top of the page.
-// Names are working titles; "tribute" is the classic game each one is inspired by. Leave it "" for our own originals.
+//   status:  "playable" | "next" | "paused" | "planned"
+//   stage:   0 = idea, 1 = planning, 2 = prototype, 3 = playable
+//   path:    where the built game lives (only for playable games)
+//   group:   "tributes" | "originals"
+//   art:     the still picture on the card, 640 px wide webp
+//   frames:  a few stills of real play, loaded only when the card is hovered or opened
+//   was:     optional earlier working title
+//   tribute: the classic game it is inspired by, "" for our own originals
+//   about, kept, ours, world, cast: the story and what comes from the classic, shown in the details
+//   files:   optional links (t = name, k = kind, u = link, empty for a PC folder)
+//   demo:    optional demo reel, loaded only when Watch demo is pressed
+// Names are working titles.
 
 window.ARCADE_GAMES = [
   {
@@ -26,7 +25,6 @@ window.ARCADE_GAMES = [
     path: "https://arklonlabs.com/play/moonpearl/index.html",
     art: "hub/art/moonpearl-1.webp",
     frames: ["hub/art/moonpearl-1.webp", "hub/art/moonpearl-2.webp", "hub/art/moonpearl-3.webp"],
-    labels: [],
     blurb: "The ocean is on loan from the moon, and someone broke the deposit. Swim down, gather lost treasure and sell it to Captain Inka the octopus to help pay it back.",
     features: ["Nine characters, each with one skill", "Nine places on a sea chart, with tide gates between waters", "Three guardians to calm and two endings"]
   },
@@ -39,8 +37,8 @@ window.ARCADE_GAMES = [
     status: "playable",
     stage: 3,
     path: "https://arklonlabs.com/play/wriggle-down/index.html",
-    preview: "hub/previews/wriggle-down.mp4",
-    art: "hub/previews/wriggle-down.jpg",
+    art: "hub/art/wriggle-down-3.webp",
+    frames: ["hub/art/wriggle-down-1.webp", "hub/art/wriggle-down-2.webp", "hub/art/wriggle-down-3.webp", "hub/art/wriggle-down-4.webp"],
     blurb: "Start as an earthworm, dig real 3D tunnels and evolve all the way to badger. 15 levels down to the Heart of the Earth, plus a free dig mode. Made for phones.",
     features: ["15 levels with stars, gifts and a boss", "Tap crystals, pots, puffballs and lanterns", "Seven underground creatures, each with a power"]
   },
@@ -55,7 +53,6 @@ window.ARCADE_GAMES = [
     path: "https://arklonlabs.com/play/halvenstar/index.html",
     art: "hub/art/halvenstar-1.webp",
     frames: ["hub/art/halvenstar-1.webp", "hub/art/halvenstar-2.webp", "hub/art/halvenstar-3.webp", "hub/art/halvenstar-4.webp"],
-    labels: [],
     blurb: "A winged shadow has stolen half of the Halvenstar. Pick an elemental hero, fight waves of shadow creatures and mix elements into bigger attacks. Playable now: the Starfall arena.",
     features: ["Four heroes: Saffo, Lumaru, Mossmund and Kestrie", "Fill orbs, then release triples and fusions", "Four kingdoms and a hidden star-engine story"]
   },
@@ -70,7 +67,6 @@ window.ARCADE_GAMES = [
     path: "https://arklonlabs.com/play/odd-sock/index.html",
     art: "hub/art/odd-sock-1.webp",
     frames: ["hub/art/odd-sock-2.webp", "hub/art/odd-sock-1.webp"],
-    labels: [],
     blurb: "Pour detergent and bet socks on the color the wash will turn, with two cats running the table. A first prototype, on hold while we look at a simpler card game.",
     features: ["Play money only, socks are never sold", "Cash out or double mid-spin", "A shade book of every color you make"]
   },
@@ -83,7 +79,7 @@ window.ARCADE_GAMES = [
     status: "playable",
     stage: 3,
     path: "https://arklonlabs.com/play/space-station/index.html",
-    art: "hub/art/space-maintenance-station.webp",
+    art: "hub/art/sms-tower3.webp",
     frames: ["hub/art/sms-tower1.webp", "hub/art/sms-tower2.webp", "hub/art/sms-tower3.webp", "hub/art/sms-tower4.webp", "hub/art/sms-tower5.webp"],
     blurb: "Run a broken station at the edge of the system. Catch drifting modules, clear them out, fix things for strangers and get ready for an ark of 100,000 refugees.",
     features: ["Catch modules with the claw, then clear them", "Clean, fix and scan what customers bring in", "Build rooms, hire crew, make hard calls at night"]
@@ -99,7 +95,6 @@ window.ARCADE_GAMES = [
     path: "https://arklonlabs.com/play/hue-wash/index.html",
     art: "hub/art/hue-wash.webp",
     frames: ["hub/art/hue-wash.webp"],
-    labels: [],
     blurb: "Pour colored detergent into a washing machine, mix the shades and get the color code of what comes out. The small toy that came before Odd Sock.",
     features: ["Mix detergents to make a color", "Get its hex code", "No score and no timer"]
   },
@@ -116,37 +111,65 @@ window.ARCADE_GAMES = [
     features: ["Easier to understand than Odd Sock", "An original game, not a copy of one that exists", "Could become an app of its own"]
   },
   {
+    slug: "weatherwick",
+    title: "Weatherwick",
+    was: "Harvest Hollow",
+    tribute: "FarmVille",
+    genre: "Weather farming",
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/weatherwick/index.html",
+    art: "hub/art/weatherwick-1.webp",
+    frames: ["hub/art/weatherwick-1.webp", "hub/art/weatherwick-2.webp", "hub/art/weatherwick-3.webp", "hub/art/weatherwick-4.webp"],
+    blurb: "Weatherwick is the farm where weather comes from. Rain grows from bulbs, fog comes up in heads like cabbage, and thunder has to be dug before it goes off.",
+    features: ["Eight weathers to grow, and each one changes the plots beside it", "A daily sky forecast, letters from towns and a barn to improve", "Grows while you are away. Nothing withers"],
+    about: "FarmVille (Zynga, 2009) had tens of millions of people planting crops on Facebook and setting alarms to pick them in time.",
+    kept: ["Crops that grow in real time, also while you are away", "Neighbors over the fence", "New seeds, more land and a farm of your own"],
+    ours: ["You grow weather, not vegetables", "Every crop changes the plots beside it", "Towns write to you when their weather runs out", "Thunder-root goes off if you forget it, and waters everything"],
+    world: "Towns that have run out of weather write to you and ask for some. What you pick goes out over the hills in the morning, and somebody a long way off opens an umbrella.",
+    cast: [["Barnaby Gauge", "A scarecrow with a barometer for a heart. Always right about tomorrow, always wrong about people."], ["Hobnail", "The farm goose. Believes she runs the place, and does."], ["Aurora Tuck", "Farms by night. Her northern row ripens one row at once."], ["Mr. Evenly Fair", "Offers every town the same mild day, forever. He is lonely, and he has never seen snow."]],
+    files: [{"t": "First farm build, Harvest Hollow", "k": "Game", "u": "games/arcade/index.html"}]
+  },
+  {
+    slug: "the-pear-war",
+    title: "The Pear War",
+    was: "Critter Clash",
+    tribute: "Wild Ones",
+    genre: "Turn-based battle",
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/the-pear-war/index.html",
+    art: "hub/art/the-pear-war-1.webp",
+    frames: ["hub/art/the-pear-war-1.webp", "hub/art/the-pear-war-2.webp", "hub/art/the-pear-war-3.webp", "hub/art/the-pear-war-4.webp"],
+    blurb: "A hundred years ago one perfect pear fell exactly on the fence between two gardens. The Overs and the Unders have fought for it ever since.",
+    features: ["Ten battles, or two players on one device", "Ground that breaks apart and wind you can read", "Pies, a turnip, a sprinkler, a rolling cheese and a kettle"],
+    about: "Wild Ones (Playdom, 2009) put turn-based animal artillery on Facebook. Its wind and angles go back to games like GunBound (Softnyx, 2002).",
+    kept: ["Take turns and aim through the wind", "Ground that breaks apart", "A bag of silly weapons"],
+    ours: ["A hundred-year feud over one pear", "Kitchen and shed weapons: pies, a turnip, a rolling cheese", "The wind is a weathercock called Old Sigh", "Nobody is hurt. The losers get jam on them and make the tea"],
+    world: "The pear fell on the fence, so it belonged to nobody and to everybody. Both gardens have been at war since. Nobody has noticed that the tree drops a new one every autumn.",
+    cast: [["Brigadier Plumtwist", "Hedgehog, leader of the Overs. Writes a poem before each battle and reads all of it."], ["Nettie Crumb", "Mole, leader of the Unders. Cannot see the pear and is not sure it exists."], ["Aunt Compote", "A badger who fights for whichever side has cake. Always has a second helping."], ["Old Sigh", "The rusty weathercock on the fence. The wind is him, sighing at both sides."]]
+  },
+  {
     slug: "lintlings",
     title: "Lintlings",
     was: "Pocket Pets",
     tribute: "Pet Society",
     genre: "Virtual pet",
-    group: "batch1",
-    status: "next",
-    stage: 1,
-    art: "hub/art/lintlings.webp",
-    frames: ["hub/art/lintlings.webp"],
-    labels: [],
-    blurb: "Leave a small thing in a coat pocket long enough and the lint gathers round it, takes a breath and opens its eyes. You are the new night clerk at the Tuppery Station lost property office.",
-    features: ["The object inside decides what your pet loves, fears and can do", "Dress it in lost hats and furnish its shelf from unclaimed trunks", "Some mornings, the owner of the object comes to the window"],
-    cast: [["Haffit", "grown round a torn train ticket. Never admits to being lost."], ["Keywick", "grown round a small key. Tries every lock in the building."], ["Fobbly", "grown round a stopped watch. Always late, always brings a present."], ["Mittle", "grown round a single mitten. Holds hands with everybody."], ["Umbrelda", "special character. Cheers up every pet in the room."]]
-  },
-  {
-    slug: "weatherwick",
-    title: "Weatherwick",
-    was: "Harvest Hollow",
-    tribute: "FarmVille",
-    genre: "Farming",
-    group: "batch1",
+    group: "tributes",
     status: "playable",
-    stage: 2,
-    art: "hub/previews/harvest-hollow.jpg",
-    blurb: "The farm where weather comes from: rain grows from bulbs, fog comes up like cabbage and thunder has to be dug before it goes off. Playable now: the first farm build, still under its old name, Harvest Hollow, with ordinary crops.",
-    features: ["Now: plow, plant and harvest 13 crops on real-time timers", "Next: ripe thunder-root that waters the field when it goes off", "Your weather drifts over the fence and changes a neighbor’s farm"],
-    cast: [["Barnaby Gauge", "a scarecrow with a barometer for a heart. Always right about tomorrow."], ["Hobnail", "the farm goose. Believes she runs the place, and does."], ["Mr. Evenly Fair", "sells every town the same mild day. Has never seen snow."], ["Aurora Tuck", "special character. Farms by night and ripens one row at once."]],
-    path: "games/arcade/index.html?game=harvest_hollow",
-    preview: "hub/previews/harvest-hollow.mp4",
-    concept: "hub/art/weatherwick.webp"
+    stage: 3,
+    path: "games/play/lintlings/index.html",
+    art: "hub/art/lintlings-1.webp",
+    frames: ["hub/art/lintlings-1.webp", "hub/art/lintlings-2.webp", "hub/art/lintlings-3.webp", "hub/art/lintlings-4.webp"],
+    blurb: "Leave a small thing in a dark coat pocket long enough and the lint gathers round it, takes a breath and opens its eyes. You are the new night clerk.",
+    features: ["Five pets, each grown round a lost object", "Hats, scarves and a room to furnish", "A night job matching lost things to people"],
+    about: "Pet Society (Playfish, 2008) gave millions of people a small animal to wash, feed, dress and show off. It closed in 2013, and people still miss their pets.",
+    kept: ["Feed, brush and play every day", "Hats, scarves and a room to fill", "A pet that is glad you came back"],
+    ours: ["Pets made of lint, each grown round a lost object", "The object decides what a pet loves and what it can do", "A night job at the lost property desk", "One day the owner comes back, and the pet chooses to stay"],
+    world: "Every coat left at Tuppery Station has something in its pocket. Leave a small thing in the dark long enough and the lint gathers round it. Some mornings the owner comes to the window. The object goes home, and the Lintling chooses to stay with you.",
+    cast: [["Haffit", "Grown round a torn train ticket. Finds a stray button every minute or so."], ["Keywick", "Grown round a small key. Opens one unclaimed trunk each day."], ["Fobbly", "Grown round a stopped pocket watch. Brings you a present when you come back."], ["Mittle", "Grown round a single mitten. Holds hands, so everyone gets less bored."], ["Umbrelda", "Grown round an umbrella nobody came back for. Under here: cheers up every pet in the room."]]
   },
   {
     slug: "nine-floor-supper",
@@ -154,15 +177,19 @@ window.ARCADE_GAMES = [
     was: "Bistro Block",
     tribute: "Restaurant City",
     genre: "Restaurant",
-    group: "batch1",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/nine-floor-supper.webp",
-    frames: ["hub/art/nine-floor-supper.webp"],
-    labels: [],
-    blurb: "Nine dining rooms, one on each floor, and one kitchen. The kitchen is the elevator. Each floor up, the guests get stranger.",
-    features: ["Pick which floor to stop at while the food is still cooking", "Friends work as your chefs and waiters", "Every note from the ninth floor unlocks a recipe"],
-    cast: [["Brisa Tolliver", "head chef. Gets seasick when the elevator stops."], ["Umberto Pully", "elevator operator. Announces every dish as if it were royalty."], ["The Ninth", "a guest known only by the notes sent down."], ["Madame Entresol", "special character. Serves two floors at once."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/nine-floor-supper/index.html",
+    art: "hub/art/nine-floor-supper-1.webp",
+    frames: ["hub/art/nine-floor-supper-1.webp", "hub/art/nine-floor-supper-2.webp", "hub/art/nine-floor-supper-3.webp", "hub/art/nine-floor-supper-4.webp"],
+    blurb: "The restaurant has nine dining rooms and one kitchen. The kitchen is the elevator, and food only cooks while it moves.",
+    features: ["Food only cooks while the elevator moves", "Nine themed dining rooms and nine dishes", "Nine nights, then a long service that never ends"],
+    about: "Restaurant City (Playfish, 2009) let everyone on Facebook run a tiny restaurant, collect recipes and hire their friends. It closed in 2012.",
+    kept: ["Hungry guests with short patience", "New dishes and a kitchen to improve", "A room full of small, odd customers"],
+    ours: ["The kitchen is an elevator, so timing the ride is the whole game", "Nine dining rooms that get stranger as you go up", "A mystery guest on the ninth floor who only sends notes", "Every character, dish and room is new"],
+    world: "Nine dining rooms, one on each floor, and one kitchen that rides between them. Each floor up, the guests get stranger, and nobody has ever carried a clean plate back down from the ninth.",
+    cast: [["Brisa Tolliver", "Head chef. Cooks beautifully as long as the floor is moving. Gets seasick when it stops."], ["Umberto Pully", "Elevator operator and head waiter. Announces every dish as if it were royalty."], ["Madame Entresol", "Lives between two floors. Her half stop serves both at once."], ["The Ninth", "A guest known only by the notes sent down. Each one says what was missing."]]
   },
   {
     slug: "parcel-derby",
@@ -170,31 +197,19 @@ window.ARCADE_GAMES = [
     was: "Turbo Karts",
     tribute: "Krazy Kart",
     genre: "Downhill racing",
-    group: "batch1",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/parcel-derby.webp",
-    frames: ["hub/art/parcel-derby.webp"],
-    labels: [],
-    blurb: "The city of Tumbledown is built on one enormous hill, with the post office at the top. Whoever gets the last parcel to the bottom first may stamp it.",
-    features: ["Item boxes are misaddressed parcels: a beehive, a trombone, somebody’s aunt", "Race a friend’s best time as a trail of loose letters", "Bathtubs, cardboard carts and mail vans"],
-    cast: [["Dab Fenwick", "races in a bathtub. Thinks the brakes are taps."], ["Loula Crate", "builds her cart fresh every morning from yesterday’s boxes."], ["Postmistress Vell", "starts every race and has seen every shortcut."], ["Return to Sender", "a masked rival who wants to take the parcel back up."], ["Express Eunice", "special character, 81. Blocks the next hit."]]
-  },
-  {
-    slug: "the-pear-war",
-    title: "The Pear War",
-    was: "Critter Clash",
-    tribute: "Wild Ones (with GunBound touches)",
-    genre: "Turn-based battle",
-    group: "batch1",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/the-pear-war.webp",
-    frames: ["hub/art/the-pear-war.webp"],
-    labels: [],
-    blurb: "A hundred years ago a perfect pear fell exactly on the fence between two gardens. The Overs and the Unders have fought for it ever since. Nobody has noticed the tree drops a new one every autumn.",
-    features: ["Take turns aiming through the wind", "Pie mortars, sprinklers and a turnip that has been waiting", "The ground breaks apart, and the losers make the tea"],
-    cast: [["Brigadier Plumtwist", "hedgehog. Writes a poem before each battle and reads all of it."], ["Nettie Crumb", "mole. Cannot see the pear and is not sure it exists."], ["Old Sigh", "the weathercock. The wind is him, sighing at both sides."], ["Aunt Compote", "special character. A badger who gets one more throw."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/parcel-derby/index.html",
+    art: "hub/art/parcel-derby-1.webp",
+    frames: ["hub/art/parcel-derby-1.webp", "hub/art/parcel-derby-2.webp", "hub/art/parcel-derby-3.webp", "hub/art/parcel-derby-4.webp"],
+    blurb: "Tumbledown is built on one enormous hill, with the post office at the top. Get the last parcel to the bottom first and you may stamp it.",
+    features: ["Five hills, six drivers, no laps", "Parcels with beehives, trombones and somebody’s aunt inside", "Race your own best time as a trail of letters"],
+    about: "Kart racing came to Facebook in short, noisy races with power-ups, traps and friends to beat. Krazy Kart was one of the ones we played.",
+    kept: ["Short races with six drivers", "Item boxes, shields and traps", "Beating a friend’s best time"],
+    ours: ["No laps. It is one long ride downhill", "Item boxes are misaddressed parcels: beehives, trombones, somebody’s aunt", "Best times come back as a trail of letters, called Yesterday’s post", "A bathtub, a cardboard cart, a sled, and guests from our own game Halvenstar"],
+    world: "At six o’clock there is always one parcel left. Whoever gets it to the bottom first may stamp it, and in Tumbledown nothing matters more than the stamp.",
+    cast: [["Dab Fenwick", "Races in a bathtub. Has never used the brakes, because he thinks they are taps."], ["Loula Crate", "Builds her cart fresh every morning from yesterday’s boxes."], ["Express Eunice", "Is 81 and delivers by sled in all seasons. Signed for: blocks the first hit."], ["Return to Sender", "A masked rival who only wants to take the parcel back up the hill."], ["Postmistress Vell", "Starts every race and has seen every shortcut."], ["Saffo and Kestrie", "Visiting from Halvenstar. They heard there was a hill."]]
   },
   {
     slug: "quiet-upstairs",
@@ -202,31 +217,39 @@ window.ARCADE_GAMES = [
     was: "Frost Climb",
     tribute: "Icy Tower",
     genre: "Endless climb",
-    group: "batch2",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/quiet-upstairs.webp",
-    frames: ["hub/art/quiet-upstairs.webp"],
-    labels: [],
-    blurb: "It is three in the morning, the boiler is broken and somebody upstairs is dancing. You put on your slippers and go up to complain. Everyone says the same thing: “It’s not me. It’s upstairs.”",
-    features: ["Build speed and jump whole flights at once", "Big jumps land on the beat, so playing well is louder", "Frost climbs the stairs behind you and ends the run"],
-    cast: [["Perpetua Nudge", "in a dressing gown. Has written forty-one polite notes."], ["Mr. Flannery Downs", "one floor below, on his way up to complain about you."], ["The Draught", "the cold from the broken boiler, one stair behind."], ["Colonel Bannister", "special character. Slides down one floor, then flies up five."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/quiet-upstairs/index.html",
+    art: "hub/art/quiet-upstairs-1.webp",
+    frames: ["hub/art/quiet-upstairs-1.webp", "hub/art/quiet-upstairs-2.webp", "hub/art/quiet-upstairs-3.webp", "hub/art/quiet-upstairs-4.webp"],
+    blurb: "It is three in the morning, the boiler is broken and somebody upstairs is dancing. Go up and complain before the cold catches you.",
+    features: ["The faster you run, the higher you jump", "One-button mode, or full control", "A new building every day, the same for everyone"],
+    about: "Icy Tower (Free Lunch Design, 2001) was a small PC game that found a second life on Facebook. It had one idea: the faster you run, the higher you jump.",
+    kept: ["Speed turns into jump height", "Combos for skipping floors", "A climb that never ends"],
+    ours: ["The story: you are the noise you came to complain about", "The Draught, frost that climbs behind you", "Tenants, polite notes, hot water bottles and a one-button mode", "Music that gets louder as you play better"],
+    world: "Everyone who opens a door says the same thing: “It’s not me. It’s upstairs.” Big jumps land on the beat, so the better you climb, the louder the building gets. It has no top, because the noise was you all along.",
+    cast: [["Perpetua Nudge", "Has written forty-one polite notes. This is not a polite note."], ["Mr. Flannery Downs", "Lives one floor below you and is on his way up to complain about you."], ["Colonel Bannister", "Only ever slides down. Goes down one floor, then flies up five."], ["The Draught", "The cold from the broken boiler, always one stair behind."]]
   },
   {
     slug: "word-got-out",
     title: "Word Got Out",
     was: "Bubble Bay",
-    tribute: "Bubble Safari and Bubble Witch Saga",
+    tribute: "Bubble Witch Saga and Bubble Safari",
     genre: "Bubble shooter",
-    group: "batch2",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/word-got-out.webp",
-    frames: ["hub/art/word-got-out.webp"],
-    labels: [],
-    blurb: "In the town of Mumbling, nobody says what they mean. Everything they swallow floats up and hangs over the rooftops as bubbles. Pop three that feel the same, and somebody finally says it.",
-    features: ["Colors are feelings: sorry, thank you, I miss you, that was me", "Drop a cluster and a whole street speaks at once", "Three stars when the words arrive in time"],
-    cast: [["Oboe", "a heron who blows bubbles through a brass horn."], ["Mayor Nevermind", "would like the bubbles left alone. The largest is his."], ["The people of Mumbling", "one for each level, each with one thing they never said."], ["Lull", "special character. A moth who pauses the falling ceiling."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/word-got-out/index.html",
+    art: "hub/art/word-got-out-1.webp",
+    frames: ["hub/art/word-got-out-1.webp", "hub/art/word-got-out-2.webp", "hub/art/word-got-out-3.webp", "hub/art/word-got-out-4.webp"],
+    blurb: "In the town of Mumbling, everything people swallow floats up and hangs over the rooftops. Pop three that feel the same and set the words free.",
+    features: ["Pop three that feel the same and set the words free", "A map of streets with three stars each", "Lull the moth pauses the falling ceiling"],
+    about: "Bubble Witch Saga (King, 2011) and Bubble Safari (Zynga, 2012) put the old match-three bubble shooter on Facebook, with a map of levels and three stars to chase.",
+    kept: ["Aim, bounce and match three", "Drop everything that hangs below", "Levels with three stars"],
+    ours: ["Colors are feelings, and gold bubbles hold the words of a sentence", "You win by freeing the words, not by clearing the board", "Thirty people, each with one thing they never said", "Oboe the heron, Lull the moth and the town of Mumbling"],
+    world: "In Mumbling, nobody says what they mean. The words float up through the chimneys and hang there as bubbles. Pop three that feel the same, and somebody down there finally says it.",
+    cast: [["Oboe", "A heron who blows bubbles through a brass horn. Very good at other people’s feelings."], ["Lull", "A moth who collects silences. She can hold the ceiling still for three misses."], ["Mayor Nevermind", "Would like the bubbles left alone. The largest one up there is his."], ["The people of Mumbling", "One for each level, each with one thing they never said."]]
   },
   {
     slug: "long-shadow-club",
@@ -234,31 +257,39 @@ window.ARCADE_GAMES = [
     was: "Club Neon",
     tribute: "Nightclub City",
     genre: "Club management",
-    group: "batch2",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/long-shadow-club.webp",
-    frames: ["hub/art/long-shadow-club.webp"],
-    labels: [],
-    blurb: "When people fall asleep, their shadows go out. One club lets them in, down an alley that is only there after dark. You run it, and everyone has to be back on the right feet by sunrise.",
-    features: ["The DJ booth’s lights stretch and shrink the crowd", "Every guest has an owner and a wake-up time", "Send one home late and somebody wakes with the wrong shadow"],
-    cast: [["Trixie Halogen", "the DJ, and the only light in the room."], ["Sconce", "on the door. Checks nobody has a person still attached."], ["Mister Eaves", "a very tall shadow who has not gone home since 1974."], ["Miss Daybreak", "the inspector. Arrives a little earlier every night."], ["Noon", "special character. Makes the whole floor dance in step."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/long-shadow-club/index.html",
+    art: "hub/art/long-shadow-club-1.webp",
+    frames: ["hub/art/long-shadow-club-1.webp", "hub/art/long-shadow-club-2.webp", "hub/art/long-shadow-club-3.webp", "hub/art/long-shadow-club-4.webp"],
+    blurb: "When people fall asleep, their shadows go out. There is one club that lets them in, and everyone has to be back on the right feet by sunrise.",
+    features: ["The lamp decides how tall your guests are", "Keep the beat yourself for up to four times the glow", "Ten nights, or all night"],
+    about: "Nightclub City (Booyah, 2010) let you run a club on Facebook, pick the music, keep the crowd happy and decide who came in.",
+    kept: ["A crowd with wishes to keep happy", "A DJ booth and a full dance floor", "Longer nights as the club grows"],
+    ours: ["The guests are shadows, and the lamp decides how tall they are", "Everybody has an owner who will wake up, and a time to be home", "You keep the beat yourself", "A paper-cut look and a cast of our own"],
+    world: "Down the alley that is only there after dark is the one club that lets shadows in. You run it. Send a shadow home late and somebody spends the morning with the wrong one.",
+    cast: [["Trixie Halogen", "The DJ, and the only light in the room. If she stops, so does everyone."], ["Sconce", "On the door. Checks that nobody has a person still attached."], ["Mister Eaves", "A very tall shadow who has not gone home since 1974."], ["Miss Daybreak", "The inspector. She arrives a little earlier every night."], ["Noon", "The shadow who is almost never there. Makes the whole floor dance in step."]]
   },
   {
     slug: "owe-me-one",
     title: "Owe Me One",
     was: "Street Syndicate",
     tribute: "Mafia Wars",
-    genre: "Favor RPG",
-    group: "batch2",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/owe-me-one.webp",
-    frames: ["hub/art/owe-me-one.webp"],
-    labels: [],
+    genre: "Favor strategy",
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/owe-me-one/index.html",
+    art: "hub/art/owe-me-one-1.webp",
+    frames: ["hub/art/owe-me-one-1.webp", "hub/art/owe-me-one-2.webp", "hub/art/owe-me-one-3.webp", "hub/art/owe-me-one-4.webp"],
     blurb: "The city is run by grandmothers. There is no money in it and no guns. There are only favors, and every favor is written down.",
-    features: ["Take jobs: borrow a ladder, lose a parking ticket, deliver a cake", "Friends become your crew", "Win a district when more people owe you than owe the others"],
-    cast: [["Nana Two-Spoons", "takes you in. One spoon is for tasting."], ["Big Doreen", "head of the Thursday Choir. Empties a street with one note."], ["Quiet Agnes", "of the Allotment Board. The hedges move when she does."], ["Great-Aunt Odds", "special character. Finishes one job for free."]]
+    features: ["Five districts, two rivals and fourteen days", "Every favor is a choice: keep it or spend it", "Jobs are settled by stirring tea"],
+    about: "Mafia Wars (Zynga, 2008) was the crime game of early Facebook: spend energy on jobs, build a crew and take over the city.",
+    kept: ["Jobs that cost energy", "A crew with different strengths", "Rivals, districts and a city to win"],
+    ours: ["Grandmothers instead of gangsters, favors instead of money", "Each favor is a choice: keep it for the district or spend it", "Every job is settled by stirring tea", "You win by forgiving a debt"],
+    world: "Nana Two-Spoons has taken you in, and there is a page in the ledger with your name on it. Do small kindnesses, remember who owes you, and win the city one kitchen at a time.",
+    cast: [["Nana Two-Spoons", "One spoon is for tasting. Nobody asks about the other."], ["Big Doreen", "Head of the Thursday Choir. Can empty a street with one high note."], ["Quiet Agnes", "Of the Allotment Board. Has never raised her voice. The hedges move when she does."], ["Great-Aunt Odds", "Owed something by everyone. “Remember me?” finishes one job for free."]]
   },
   {
     slug: "halfbuilts",
@@ -266,31 +297,39 @@ window.ARCADE_GAMES = [
     was: "Yard Beasts",
     tribute: "Backyard Monsters",
     genre: "Base building",
-    group: "batch2",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/halfbuilts.webp",
-    frames: ["hub/art/halfbuilts.webp"],
-    labels: [],
-    blurb: "Every shed on Someday Lane is full of projects that were never finished. One night they got up by themselves. Each is missing a single part, and it is probably in the shed next door.",
-    features: ["Build your yard and hatch projects from the plans on the wall", "Raid the neighbors for missing parts", "Finishing a Halfbuilt changes its shape and its skill"],
-    cast: [["Pianomow", "half piano, half lawnmower. Flattens the flowers."], ["Threeleg", "a rocking horse who leans on people and calls it affection."], ["Kettleback", "a kettle robot. Whistles when frightened."], ["Uncle Someday", "started all of them and means to get round to it."], ["The Nearly Boat", "special character. Carries three small ones over a wall."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/halfbuilts/index.html",
+    art: "hub/art/halfbuilts-1.webp",
+    frames: ["hub/art/halfbuilts-1.webp", "hub/art/halfbuilts-2.webp", "hub/art/halfbuilts-3.webp", "hub/art/halfbuilts-4.webp"],
+    blurb: "Every shed on Someday Lane is full of projects that were never finished. One night they got tired of waiting and got up by themselves.",
+    features: ["Build a yard and hatch unfinished projects", "Eight neighbors to raid, plus a random yard", "Finish a creature, or let it stay the way it is"],
+    about: "Backyard Monsters (Casual Collective, later Kixeye, 2010) let you build a yard on Facebook, hatch monsters and raid the neighbors.",
+    kept: ["A yard to build and defend", "Creatures to hatch and send over the fence", "Raids on the neighbors"],
+    ours: ["The creatures are unfinished projects, each missing one part", "Finish one, or let it stay the way it is", "Defenses are things from a shed", "Everything that falls over gets glued back together"],
+    world: "Each project on Someday Lane is missing a single part, and it is probably in the shed next door. You have a workbench, a pile of planks and an uncle who means to get round to it.",
+    cast: [["Pianomow", "Half piano, half lawnmower. Plays beautifully and flattens the flowers."], ["Threeleg", "A rocking horse who leans on people and calls it affection."], ["Kettleback", "A robot built round a kettle. Whistles when frightened, which gives away every surprise attack."], ["The Nearly Boat", "Has never seen water. Carries three small Halfbuilts over a wall."], ["Uncle Someday", "Started all of them and means to get round to it."]]
   },
   {
     slug: "misprint",
     title: "Misprint",
     was: "Skyline Town",
     tribute: "CityVille",
-    genre: "Town building",
-    group: "more",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/misprint.webp",
-    frames: ["hub/art/misprint.webp"],
-    labels: [],
-    blurb: "A mapmaker’s pen slipped, and a town that never existed appeared on the map. Then people started arriving. Build the town they were promised before the inspector comes.",
-    features: ["Build to match a map that is wrong", "Each new edition has new mistakes to make true", "Neighbor towns trade you their own errors"],
-    cast: [["Ines Vellum", "the mapmaker. Would rather build a town than admit a mistake."], ["Inspector Scale", "measures everything. Coming on the next train."], ["The first family", "drove nine hours and were told there would be a lake."], ["North", "special character. The map’s arrow, who turns a district round."]]
+    genre: "Town puzzle",
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/misprint/index.html",
+    art: "hub/art/misprint-1.webp",
+    frames: ["hub/art/misprint-1.webp", "hub/art/misprint-2.webp", "hub/art/misprint-3.webp", "hub/art/misprint-4.webp"],
+    blurb: "A mapmaker’s pen slipped, and a town that never existed appeared on the map. Then people started arriving. Build the town they were promised.",
+    features: ["Twelve wrong maps to make true", "A new special edition whenever you like", "A blank map to build on freely"],
+    about: "CityVille (Zynga, 2010) was once the biggest game on Facebook: a small town you filled with houses, shops and streets.",
+    kept: ["Houses, shops, roads and parks that pop up as you place them", "A town that fills with life", "A blank map to build whatever you like"],
+    ours: ["The map is wrong, and you have to make its mistakes true", "Every edition is a puzzle: turned, backwards, slipped or stained with coffee", "An inspector who measures everything", "A paper world that unfolds"],
+    world: "Ines Vellum would rather build a town than admit a mistake. Each new edition of the map has new mistakes, and you have to make them true before the inspector’s train gets in.",
+    cast: [["Ines Vellum", "The mapmaker, who would rather build a town than admit a mistake."], ["Inspector Scale", "Measures everything and is coming on the next available train."], ["The first family", "Drove nine hours, were told there would be a lake, and are being very nice about it."], ["North", "The arrow from the corner of the map, who has opinions. Turns the map the right way up once."]]
   },
   {
     slug: "tunefin",
@@ -298,14 +337,18 @@ window.ARCADE_GAMES = [
     was: "Reef Tank",
     tribute: "Happy Aquarium",
     genre: "Musical aquarium",
-    group: "more",
-    status: "planned",
-    stage: 1,
-    art: "hub/art/tunefin.webp",
-    frames: ["hub/art/tunefin.webp"],
-    labels: [],
-    blurb: "Ottoline Dray repairs radios. One wet night she opens an old set and finds it full of water, with a small fish inside humming the late news.",
-    features: ["Every fish is a sound, and its color is its pitch", "Breed two for a new color and a new note", "A full tank plays as a band"],
-    cast: [["Ottoline Dray", "can fix anything except her habit of taking in one more."], ["Hum", "the first fish. Knows one song and is proud of it."], ["Bassoon", "a very slow cod who makes the windows rattle."], ["Static", "an eel who interrupts. Wants to be on a station."], ["Long Wave", "special character. A ray who brings in one rare fish."]]
+    group: "tributes",
+    status: "playable",
+    stage: 3,
+    path: "games/play/tunefin/index.html",
+    art: "hub/art/tunefin-1.webp",
+    frames: ["hub/art/tunefin-1.webp", "hub/art/tunefin-2.webp", "hub/art/tunefin-3.webp", "hub/art/tunefin-4.webp"],
+    blurb: "Ottoline Dray repairs radios. One wet night she opens the back of an old set and finds it full of water, with a small fish inside it humming the late news.",
+    features: ["Every fish is a sound, and its color is its note", "Seventy fish to find and pair", "Your tank plays as a band"],
+    about: "Happy Aquarium (CrowdStar, 2009) filled Facebook with fish to feed, breed, train and visit.",
+    kept: ["A tank that is yours to fill and decorate", "Feeding, breeding and a collection to complete", "Fish that go on without you while you are away"],
+    ours: ["The tank is a radio, and every fish is a sound", "Color is pitch, so the tank plays the tune you arrange", "Listeners write in with requests", "A tuning dial that finds fish singing far away"],
+    world: "Every radio in the shop turns out to have one. A fish is a sound and its color is its pitch. Breed two and you get a new color and a new note. A full tank plays as a band, so you decorate by eye and stock by ear.",
+    cast: [["Ottoline Dray", "Can fix anything except her habit of taking in one more."], ["Hum", "The first fish. Knows one song and is proud of it."], ["Bassoon", "A very large, very slow cod who makes the windows rattle."], ["Static", "An eel who interrupts. He only wants to be on a station."], ["Long Wave", "A ray who picks up stations from very far away."]]
   }
 ];
