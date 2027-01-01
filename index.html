@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Arklon Arcade · Arklon Labs</title>
-<meta name="description" content="Arklon Arcade: tribute remakes of the classic Facebook games, all in one place. By Arklon Labs.">
+<meta name="description" content="Arklon Arcade: our own originals, and tributes inspired by the classic Facebook games, all in one place. By Arklon Labs.">
 <meta name="theme-color" content="#04090D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,11 +17,7 @@
     <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
     <span class="word">Arklon <b>Arcade</b></span>
   </a>
-  <div class="player" title="Accounts, coins and friends arrive with the game server">
-    <span class="avatar" aria-hidden="true">G</span>
-    <span class="who"><strong>Guest</strong><small>Sign-in coming soon</small></span>
-    <span class="coins" aria-label="0 coins"><span class="coin" aria-hidden="true"></span>0</span>
-  </div>
+  <div class="player" id="wallet"></div>
 </header>
 
 <main>
@@ -30,16 +26,17 @@
   <nav class="filters" aria-label="Filter games">
     <button class="chip on" data-filter="all">All games <span></span></button>
     <button class="chip" data-filter="playable">Play now <span></span></button>
-    <button class="chip" data-filter="batch1">Batch 1 <span></span></button>
-    <button class="chip" data-filter="batch2">Batch 2 <span></span></button>
-    <button class="chip" data-filter="extras">Extras <span></span></button>
+    <button class="chip" data-filter="tributes">Tributes <span></span></button>
+    <button class="chip" data-filter="originals">Originals <span></span></button>
+    <button class="chip" data-filter="ideas">Ideas <span></span></button>
   </nav>
+  <div class="summary" id="summary"></div>
 
   <div id="groups"></div>
 </main>
 
 <footer class="foot">
-  <p>Tribute remakes made with our own art and code. Names are working titles. Not affiliated with the original games or their makers.</p>
+  <p>The tributes are our own games, with our own worlds, rules, art and code, inspired by classics we loved. Names are working titles. Not affiliated with or endorsed by the original games or their makers.</p>
   <p>An <a href="https://arklonlabs.com">Arklon Labs</a> project.</p>
 </footer>
 
@@ -55,12 +52,20 @@
       <ul id="sheet-features"></ul>
       <div class="track" id="sheet-track" aria-label="Build progress"></div>
       <div class="sheet-cta" id="sheet-cta"></div>
+      <div id="sheet-cast"></div>
+      <div id="sheet-files"></div>
     </div>
   </div>
 </div>
 
+<div class="reel" id="reel" hidden>
+  <div class="reel-card" role="dialog" aria-modal="true" aria-label="Demo video">
+    <button class="x reel-x" aria-label="Close demo">&times;</button>
+    <video controls playsinline preload="none"></video>
+  </div>
+</div>
+
 <script src="hub/games.js"></script>
-<script src="hub/previews.js"></script>
 <script src="hub/hub.js"></script>
 </body>
 </html>
