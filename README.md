@@ -11,7 +11,7 @@ Our own games, and tributes inspired by the classic Facebook games, all in one g
 | `index.html`, `hub/` | The game center: the featured game, filters and one card per game. Every card comes from `hub/games.js`. |
 | `hub/art/` | Card art: small stills of the real games (640 px webp). A card loads one; the others load on hover. |
 | `games/play/<game>/` | The twelve tributes. Each is one small `game.js` on top of the shared kit. |
-| `games/kit/` | The shared 3D kit all twelve use (about 205 KB compressed, cached once). Source and build script: `tools/arcade-kit/`. |
+| `games/kit/` | The shared 3D kit all twelve use (about 214 KB compressed, cached once). Source and build script: `tools/arcade-kit/`. |
 | `games/arcade/` | The Godot web build of the first farm game, Harvest Hollow: `games/arcade/index.html?game=<game>`. |
 | `hub/previews/` | Older gameplay clips. The hub no longer loads them. |
 | `godot/` | One Godot 4.7 project shared by all the games. `shared/` holds the account, coins and save system every game uses; `games/<game>/` holds each game's own scenes. |
